@@ -147,7 +147,6 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
   const [snapshot, setSnapshot] = useState<CatalogSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [savedNotice, setSavedNotice] = useState(false);
   const [error, setError] = useState('');
 
   const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>('all');
@@ -185,8 +184,6 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
       try {
         await rpc(ctx, 'updateSettings', patch as Record<string, unknown>);
         await loadSnapshot();
-        setSavedNotice(true);
-        setTimeout(() => setSavedNotice(false), 1800);
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : t('errors.save'));
       } finally {
@@ -298,22 +295,6 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
 
   return (
     <div className="dts dts-settings-page" data-testid="dsh-toolsearch-settings">
-      <div className="dts-settings-head">
-        <h2>{t('settings.title')}</h2>
-        <div className="dts-head-actions">
-          {savedNotice ? (
-            <span className="dts-saved-pill">
-              <Check size={13} />
-              {t('settings.saved')}
-            </span>
-          ) : null}
-          <button type="button" className="dts-btn" onClick={() => void loadSnapshot()} disabled={loading}>
-            <RefreshCw size={13} />
-            {t('settings.refresh')}
-          </button>
-        </div>
-      </div>
-
       {error ? <div className="dts-error-banner">{error}</div> : null}
 
       <div className="dts-card">
@@ -456,6 +437,10 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
       <div className="dts-card">
         <div className="dts-section-head">
           <h3>{t('catalog.title')}</h3>
+          <button type="button" className="dts-btn dts-btn-sm" onClick={() => void loadSnapshot()} disabled={loading}>
+            <RefreshCw size={13} />
+            {t('settings.refresh')}
+          </button>
         </div>
         <div className="dts-block">
           <div className="dts-search-row">
