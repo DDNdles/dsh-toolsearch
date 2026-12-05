@@ -51,7 +51,7 @@
 | **检索引擎与分类** | `src/core/search.ts` + `classifier.ts` + `hints.ts` | 完整对齐 ZCode 检索文法（`select:A,B`、MCP 短名与前缀、`+必含词`、字面量正则保护与加权评分），内置 DSH 常用工具提示词与三种延迟策略（`core-resident` / `defer-all` / `mcp-and-extensions`） |
 | **双模暴露与缓存** | `src/host/service.ts` + `executor.ts` | `auto` 按宿主模型 `toolUpdate` 能力自动分流：**Native 模式**通过 `agent.ctx.tools.restrict()` 实时解锁并复用 DSH 原生 `tool-addition` / `defer_loading`；**Local 模式**冻结 `tools` 数组保 KV 缓存，经 `DeferredToolCall` + `ToolExecutionPipeline` 执行完整审批与守卫链 |
 | **增量通告与冷恢复** | `src/core/announcement.ts` + `src/host/recovery.ts` | 仅在目录首次出现或增删重连（MCP 断连/重连）时通过标准 `notice` 消息增量通告名称；重启与压缩后直接从标准会话事件无损恢复已发现集合与通告状态（Local 模式支持压缩后自动提升） |
-| **原生设置与命令** | `src/client/settings.tsx` + `src/host/rpc.ts` + `/toolsearch` | 挂载至原生「设置 → 工具搜索」，实时展示首轮 Schema Token 节省对比、在线模拟模型检索、逐工具固定「常驻/延迟」覆盖，并支持 `/toolsearch` 快捷排查 |
+| **原生设置与命令** | `src/client/settings.tsx` + `src/host/rpc.ts` + `/toolsearch` | 挂载至原生「设置 → 工具搜索」，支持精简模式/策略切换、在线模拟模型检索、逐工具固定「常驻/延迟」覆盖，并支持 `/toolsearch` 快捷排查 |
 
 <img alt="02" src=".github/assets/route-02.svg" width="100%" />
 
@@ -107,7 +107,7 @@ node scripts/verify-profile.mjs --profile desktop
 | **自动双模分流** | `ToolSearch` / `LocalToolSearch` + `DeferredToolCall` | `auto` 根据 `ctx.llm.resolveModelInfo` 的 `toolUpdate` 字段自动在 Native 动态解锁（兼容 PTC `run_code`）与 Local 缓存冻结模式间选择 |
 | **ZCode 检索文法** | 检索工具 & 设置页模拟器 | 支持 `select:a,b` 精确选择（含 MCP 短名跨服匹配）、`mcp__` 前缀、`+required` 交集筛选、字面量正则安全与中英文关键词打分 |
 | **误调纠偏指引** | `tools/post-execute` + `DeferredToolCall` | 模型未检索就直接调用延迟工具或传参校验失败时，自动返回精确 `select:<name>` 引导与完整 Schema 纠错提示 |
-| **原生设置与 Token 仪表盘** | 设置 → 工具搜索 | 实时统计宿主已注册工具数、延迟/常驻分布与首轮 Schema Token 估算节省率，支持逐工具一键固定与实时检索模拟 |
+| **原生设置与实时目录** | 设置 → 工具搜索 | 简洁配置运行模式、延迟策略、默认返回条数与子智能体/通告开关，支持逐工具一键固定与实时检索模拟 |
 | **零侵入冷恢复与压缩提升** | 标准会话日志复原 | 无需新增会话事件类型；重启/分支/压缩后从 `tool/result` 与存活 surface 无损恢复发现状态，Local 模式在压缩后自动提升已发现工具 |
 
 <img alt="04" src=".github/assets/route-04.svg" width="100%" />
@@ -128,7 +128,7 @@ dsh-toolsearch/
 ├── src/
 │   ├── core/                     # 纯领域引擎：ZCode 检索引擎、延迟分类器、内置提示词、增量通告与 Token 估算
 │   ├── host/                     # Cordis 插件入口、3 个模型面控制工具、Scoped 限制治理、Pipeline 执行器、冷恢复与 RPC
-│   └── client/                   # 原生设置页（Token 仪表盘、模式/策略选择、实时目录固定、检索模拟器）与命令图标装饰
+│   └── client/                   # 原生设置页（模式/策略选择、检索模拟器、实时目录固定）与命令图标装饰
 ├── locale/                       # 8 门 DSH 界面语言包（zh / en / ja / de / es / fr / pt / ru）
 ├── docs/                         # DSH 插件详情页文档与矢量预览图（DETAIL.zh.md / DETAIL.md / preview*.svg）
 ├── scripts/                      # build / verify / verify-profile

@@ -42,35 +42,36 @@
   <line x1="390" y1="52" x2="620" y2="52" stroke="#E5E9F5" />
   <text x="406" y="40" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" fill="#0F172A">Settings → Tool Search</text>
 
-  <!-- Token meter box -->
-  <rect x="404" y="64" width="202" height="58" rx="8" fill="#F8FAFF" stroke="#E2E8F8" />
-  <text x="414" y="80" font-family="system-ui,sans-serif" font-size="9.5" fill="#64748B">Initial schema tokens</text>
-  <text x="596" y="80" text-anchor="end" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#1F5FC9">-84.6%</text>
-  <text x="414" y="97" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#0F172A">14,820 → 2,280 tok</text>
-  <rect x="414" y="106" width="182" height="6" rx="3" fill="#E2E8F0" />
-  <rect x="414" y="106" width="154" height="6" rx="3" fill="#3A7BE0" />
+  <!-- Core settings rows -->
+  <rect x="404" y="62" width="202" height="28" rx="6" fill="#F8FAFF" stroke="#E2E8F8" />
+  <text x="412" y="80" font-family="system-ui,sans-serif" font-size="9.5" font-weight="500" fill="#334155">Search mode</text>
+  <rect x="524" y="67" width="76" height="18" rx="5" fill="#EFF6FF" stroke="#93C5FD" />
+  <text x="562" y="79" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" font-weight="600" fill="#1D4ED8">Auto</text>
 
-  <!-- Mode & Policy pills -->
-  <text x="406" y="140" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#334155">Mode &amp; deferral policy</text>
-  <rect x="404" y="148" width="98" height="24" rx="6" fill="#EFF6FF" stroke="#93C5FD" />
-  <text x="453" y="163.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" font-weight="600" fill="#1D4ED8">Auto · Native/Local</text>
-  <rect x="508" y="148" width="98" height="24" rx="6" fill="#F8FAFC" stroke="#CBD5E1" />
-  <text x="557" y="163.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#334155">Core resident</text>
+  <rect x="404" y="95" width="202" height="28" rx="6" fill="#F8FAFF" stroke="#E2E8F8" />
+  <text x="412" y="113" font-family="system-ui,sans-serif" font-size="9.5" font-weight="500" fill="#334155">Defer policy</text>
+  <rect x="514" y="100" width="86" height="18" rx="5" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="557" y="112" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#334155">Core resident</text>
+
+  <rect x="404" y="128" width="202" height="28" rx="6" fill="#F8FAFF" stroke="#E2E8F8" />
+  <text x="412" y="146" font-family="system-ui,sans-serif" font-size="9.5" font-weight="500" fill="#334155">Subagents &amp; Notice</text>
+  <rect x="568" y="135" width="28" height="14" rx="7" fill="#3A7BE0" />
+  <circle cx="589" cy="142" r="5" fill="#FFFFFF" />
 
   <!-- Live tool rows -->
-  <text x="406" y="191" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#334155">Live catalog &amp; pin overrides</text>
-  <rect x="404" y="199" width="202" height="22" rx="6" fill="#FFFFFF" stroke="#E2E8F0" />
-  <text x="412" y="213.5" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#1E293B">read / grep / bash</text>
-  <rect x="556" y="203" width="44" height="14" rx="4" fill="#ECFDF5" />
-  <text x="578" y="213" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" font-weight="600" fill="#047857">Resident</text>
+  <text x="406" y="176" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#334155">Live catalog &amp; pin overrides</text>
+  <rect x="404" y="185" width="202" height="24" rx="6" fill="#FFFFFF" stroke="#E2E8F0" />
+  <text x="412" y="200.5" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#1E293B">read / grep / bash</text>
+  <rect x="556" y="190" width="44" height="14" rx="4" fill="#ECFDF5" />
+  <text x="578" y="200" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" font-weight="600" fill="#047857">Resident</text>
 
-  <rect x="404" y="225" width="202" height="22" rx="6" fill="#FFFFFF" stroke="#E2E8F0" />
-  <text x="412" y="239.5" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#1E293B">mcp__github__*</text>
-  <rect x="556" y="229" width="44" height="14" rx="4" fill="#EFF6FF" />
-  <text x="578" y="239" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" font-weight="600" fill="#1D4ED8">Deferred</text>
+  <rect x="404" y="214" width="202" height="24" rx="6" fill="#FFFFFF" stroke="#E2E8F0" />
+  <text x="412" y="229.5" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#1E293B">mcp__github__*</text>
+  <rect x="556" y="219" width="44" height="14" rx="4" fill="#EFF6FF" />
+  <text x="578" y="229" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" font-weight="600" fill="#1D4ED8">Deferred</text>
 
-  <rect x="404" y="251" width="202" height="22" rx="6" fill="#FFFFFF" stroke="#E2E8F0" />
-  <text x="412" y="265.5" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#1E293B">CreateWorkflow</text>
-  <rect x="556" y="255" width="44" height="14" rx="4" fill="#EFF6FF" />
-  <text x="578" y="265" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" font-weight="600" fill="#1D4ED8">Deferred</text>
+  <rect x="404" y="243" width="202" height="24" rx="6" fill="#FFFFFF" stroke="#E2E8F0" />
+  <text x="412" y="258.5" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#1E293B">CreateWorkflow</text>
+  <rect x="556" y="248" width="44" height="14" rx="4" fill="#EFF6FF" />
+  <text x="578" y="258" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" font-weight="600" fill="#1D4ED8">Deferred</text>
 </svg>

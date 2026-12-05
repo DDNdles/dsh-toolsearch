@@ -296,16 +296,11 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
     });
   }, [catalogFilter, catalogSearch, snapshot?.tools]);
 
-  const savings = snapshot?.savings;
-
   return (
     <div className="dts dts-settings-page" data-testid="dsh-toolsearch-settings">
       <div className="dts-settings-head">
-        <div>
-          <h2>{t('settings.title')}</h2>
-          <p>{t('settings.subtitle')}</p>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <h2>{t('settings.title')}</h2>
+        <div className="dts-head-actions">
           {savedNotice ? (
             <span className="dts-saved-pill">
               <Check size={13} />
@@ -321,50 +316,9 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
 
       {error ? <div className="dts-error-banner">{error}</div> : null}
 
-      {savings ? (
-        <div className="dts-card">
-          <div className="dts-stats-grid">
-            <div className="dts-stat-box">
-              <div className="dts-stat-label">{t('stats.totalTools')}</div>
-              <div className="dts-stat-value">{savings.totalTools}</div>
-            </div>
-            <div className="dts-stat-box">
-              <div className="dts-stat-label">{t('stats.deferredTools')}</div>
-              <div className="dts-stat-value dts-stat-accent">{savings.deferredCount}</div>
-            </div>
-            <div className="dts-stat-box">
-              <div className="dts-stat-label">{t('stats.residentTools')}</div>
-              <div className="dts-stat-value">{savings.residentCount}</div>
-            </div>
-            <div className="dts-stat-box">
-              <div className="dts-stat-label">{t('stats.tokenSavings')}</div>
-              <div className="dts-stat-value dts-stat-accent">-{savings.savedPercent}%</div>
-            </div>
-          </div>
-          <div className="dts-meter-bar-wrap">
-            <div className="dts-meter-meta">
-              <span>{t('stats.schemaEstimate')}</span>
-              <span>
-                ~{savings.baselineTokens.toLocaleString()} → ~{savings.initialTokens.toLocaleString()} tokens
-              </span>
-            </div>
-            <div className="dts-meter-track">
-              <div
-                className="dts-meter-fill"
-                style={{ width: `${Math.min(100, Math.max(0, savings.savedPercent))}%` }}
-              />
-            </div>
-          </div>
-        </div>
-      ) : null}
-
       <div className="dts-card">
         <div className="dts-row">
-          <div className="dts-row-copy">
-            <div className="dts-row-label">{t('settings.mode.title')}</div>
-            <p className="dts-row-desc">{t('settings.mode.description')}</p>
-            <p className="dts-row-note">{t('settings.mode.cacheNote')}</p>
-          </div>
+          <div className="dts-row-label">{t('settings.mode.title')}</div>
           <div className="dts-row-control">
             <RichSelect
               ariaLabel={t('settings.mode.title')}
@@ -378,10 +332,7 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
         </div>
 
         <div className="dts-row">
-          <div className="dts-row-copy">
-            <div className="dts-row-label">{t('settings.policy.title')}</div>
-            <p className="dts-row-desc">{t('settings.policy.description')}</p>
-          </div>
+          <div className="dts-row-label">{t('settings.policy.title')}</div>
           <div className="dts-row-control">
             <RichSelect
               ariaLabel={t('settings.policy.title')}
@@ -395,10 +346,7 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
         </div>
 
         <div className="dts-row">
-          <div className="dts-row-copy">
-            <div className="dts-row-label">{t('settings.maxResults.title')}</div>
-            <p className="dts-row-desc">{t('settings.maxResults.description')}</p>
-          </div>
+          <div className="dts-row-label">{t('settings.maxResults.title')}</div>
           <div className="dts-row-control">
             <div className="dts-stepper">
               <button
@@ -425,10 +373,7 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
         </div>
 
         <div className="dts-row">
-          <div className="dts-row-copy">
-            <div className="dts-row-label">{t('settings.subagents.title')}</div>
-            <p className="dts-row-desc">{t('settings.subagents.description')}</p>
-          </div>
+          <div className="dts-row-label">{t('settings.subagents.title')}</div>
           <div className="dts-row-control">
             <button
               type="button"
@@ -445,10 +390,7 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
         </div>
 
         <div className="dts-row">
-          <div className="dts-row-copy">
-            <div className="dts-row-label">{t('settings.announce.title')}</div>
-            <p className="dts-row-desc">{t('settings.announce.description')}</p>
-          </div>
+          <div className="dts-row-label">{t('settings.announce.title')}</div>
           <div className="dts-row-control">
             <button
               type="button"
@@ -467,10 +409,7 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
 
       <div className="dts-card">
         <div className="dts-section-head">
-          <div>
-            <h3>{t('simulator.title')}</h3>
-            <p>{t('simulator.subtitle')}</p>
-          </div>
+          <h3>{t('simulator.title')}</h3>
         </div>
         <div className="dts-block">
           <div className="dts-search-row">
@@ -500,16 +439,12 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
             ) : (
               <div className="dts-tool-list">
                 {simResults.map((match) => (
-                  <div key={match.name} className="dts-tool-item">
-                    <div className="dts-tool-main">
-                      <div className="dts-tool-top">
-                        <span className="dts-tool-name">{match.name}</span>
-                        <span className="dts-badge dts-badge-deferred">{match.reason} · {match.score}</span>
-                        <span className="dts-badge dts-badge-cat">{t(`catalog.category.${match.category}`)}</span>
-                      </div>
-                      {match.description ? <p className="dts-tool-desc">{match.description}</p> : null}
+                  <div key={match.name} className="dts-tool-item" title={match.description || undefined}>
+                    <div className="dts-tool-top">
+                      <span className="dts-tool-name">{match.name}</span>
+                      <span className="dts-badge dts-badge-deferred">{match.reason} · {match.score}</span>
+                      <span className="dts-badge dts-badge-cat">{t(`catalog.category.${match.category}`)}</span>
                     </div>
-                    <span className="dts-tool-meta">~{match.estimatedTokens} tok</span>
                   </div>
                 ))}
               </div>
@@ -520,10 +455,7 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
 
       <div className="dts-card">
         <div className="dts-section-head">
-          <div>
-            <h3>{t('catalog.title')}</h3>
-            <p>{t('catalog.subtitle')}</p>
-          </div>
+          <h3>{t('catalog.title')}</h3>
         </div>
         <div className="dts-block">
           <div className="dts-search-row">
@@ -554,20 +486,16 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
           ) : (
             <div className="dts-tool-list">
               {filteredTools.map((tool) => (
-                <div key={tool.name} className="dts-tool-item">
-                  <div className="dts-tool-main">
-                    <div className="dts-tool-top">
-                      <span className="dts-tool-name">{tool.name}</span>
-                      <span className={`dts-badge ${tool.deferred ? 'dts-badge-deferred' : 'dts-badge-resident'}`}>
-                        {tool.deferred ? t('catalog.state.deferred') : t('catalog.state.resident')}
-                      </span>
-                      <span className="dts-badge dts-badge-cat">
-                        {t(`catalog.category.${tool.category}`)}
-                      </span>
-                    </div>
-                    {tool.description ? <p className="dts-tool-desc">{tool.description}</p> : null}
+                <div key={tool.name} className="dts-tool-item" title={tool.description || undefined}>
+                  <div className="dts-tool-top">
+                    <span className="dts-tool-name">{tool.name}</span>
+                    <span className={`dts-badge ${tool.deferred ? 'dts-badge-deferred' : 'dts-badge-resident'}`}>
+                      {tool.deferred ? t('catalog.state.deferred') : t('catalog.state.resident')}
+                    </span>
+                    <span className="dts-badge dts-badge-cat">
+                      {t(`catalog.category.${tool.category}`)}
+                    </span>
                   </div>
-                  <span className="dts-tool-meta">~{tool.estimatedTokens} tok</span>
                   <div className="dts-pin-group" role="group" aria-label={tool.name}>
                     <button
                       type="button"
