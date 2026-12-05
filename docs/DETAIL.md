@@ -1,4 +1,4 @@
-![Incremental deferred tool-name notice and ToolSearch card in chat alongside the native Tool Search settings panel and live tool catalog](preview.svg)
+![On-demand deferred tool search in chat leading to dynamic schema unlock and execution](preview.svg)
 
 ## Highlights
 

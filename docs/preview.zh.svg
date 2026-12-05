@@ -1,77 +1,65 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" fill="none">
   <rect width="640" height="300" rx="14" fill="#F5F6FC" />
-  <!-- Left: Chat stream showing name-only notice + ToolSearch + Unlocked call -->
-  <rect x="20" y="20" width="356" height="260" rx="12" fill="#FFFFFF" stroke="#E2E8F8" />
-  <rect x="34" y="34" width="328" height="32" rx="8" fill="#F8FAFF" stroke="#DBE6FC" />
-  <circle cx="48" cy="50" r="4" fill="#3A7BE0" />
-  <text x="59" y="53.5" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#1E293B">ToolSearch · +24 个延迟工具（仅通告名称）</text>
-  <text x="352" y="53.5" text-anchor="end" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#64748B">0 schemas</text>
-
-  <!-- Step 1: ToolSearch card -->
-  <rect x="34" y="78" width="328" height="84" rx="9" fill="#FFFFFF" stroke="#CBD5F5" />
-  <circle cx="49" cy="96" r="8" fill="#EFF6FF" />
-  <circle cx="48" cy="95" r="3.6" stroke="#1F5FC9" stroke-width="1.5" />
-  <path d="M51 98L53.5 100.5" stroke="#1F5FC9" stroke-width="1.5" stroke-linecap="round" />
-  <text x="64" y="99.5" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="600" fill="#0F172A">ToolSearch</text>
-  <rect x="142" y="88" width="144" height="16" rx="4" fill="#F1F5F9" />
-  <text x="148" y="99" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#334155">select:mcp__github__pr</text>
-  <rect x="304" y="88" width="46" height="16" rx="8" fill="#ECFDF5" />
-  <text x="327" y="99" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="9" font-weight="600" fill="#047857">已解锁</text>
-  <line x1="46" y1="112" x2="350" y2="112" stroke="#EEF2FA" />
-  <text x="46" y="128" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#475569">&lt;functions&gt;&lt;function&gt;{"name":"mcp__github__pr",</text>
-  <text x="46" y="142" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#475569">  "parameters":{"repo":"string","title":"string"}}&lt;/function&gt;</text>
-  <text x="46" y="155" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="9" fill="#1F5FC9">已按需注入完整 Schema · 保持 KV 缓存前缀稳定</text>
-
-  <!-- Step 2: Direct unlocked call -->
-  <line x1="49" y1="162" x2="49" y2="178" stroke="#93C5FD" stroke-width="1.6" stroke-dasharray="2 2" />
-  <rect x="34" y="178" width="328" height="44" rx="9" fill="#F8FAFF" stroke="#BFDBFE" />
-  <circle cx="49" cy="200" r="5" fill="#16A34A" fill-opacity="0.18" />
-  <circle cx="49" cy="200" r="2.6" fill="#16A34A" />
-  <text x="62" y="196" font-family="ui-monospace,Consolas,monospace" font-size="10.5" font-weight="600" fill="#0F172A">mcp__github__pr</text>
-  <text x="62" y="211" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="9.5" fill="#475569">原生直接调用（或 Local 模式下走 DeferredToolCall 管道）</text>
-
-  <!-- Bottom mini status bar -->
-  <rect x="34" y="234" width="328" height="32" rx="8" fill="#F8FAFC" stroke="#E2E8F0" />
-  <text x="46" y="254" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10" fill="#475569">/toolsearch status · 首轮 Schema 约节省</text>
-  <rect x="292" y="242" width="58" height="16" rx="8" fill="#EFF6FF" stroke="#BFDBFE" />
-  <text x="321" y="253" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" font-weight="700" fill="#1D4ED8">-84.6%</text>
-
-  <!-- Right: Native Settings Panel -->
-  <rect x="390" y="20" width="230" height="260" rx="12" fill="#FFFFFF" stroke="#D5DFF8" stroke-width="1.5" />
-  <path d="M390 32C390 25.3726 395.373 20 402 20H608C614.627 20 620 25.3726 620 32V52H390V32Z" fill="#F8FAFF" />
-  <line x1="390" y1="52" x2="620" y2="52" stroke="#E5E9F5" />
-  <text x="406" y="40" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="600" fill="#0F172A">设置 → 工具搜索</text>
-
-  <!-- Core settings rows -->
-  <rect x="404" y="62" width="202" height="28" rx="6" fill="#F8FAFF" stroke="#E2E8F8" />
-  <text x="412" y="80" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="9.5" font-weight="500" fill="#334155">搜索模式</text>
-  <rect x="524" y="67" width="76" height="18" rx="5" fill="#EFF6FF" stroke="#93C5FD" />
-  <text x="562" y="79" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="9" font-weight="600" fill="#1D4ED8">自动选择</text>
-
-  <rect x="404" y="95" width="202" height="28" rx="6" fill="#F8FAFF" stroke="#E2E8F8" />
-  <text x="412" y="113" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="9.5" font-weight="500" fill="#334155">延迟策略</text>
-  <rect x="524" y="100" width="76" height="18" rx="5" fill="#FFFFFF" stroke="#CBD5E1" />
-  <text x="562" y="112" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="9" fill="#334155">核心常驻</text>
-
-  <rect x="404" y="128" width="202" height="28" rx="6" fill="#F8FAFF" stroke="#E2E8F8" />
-  <text x="412" y="146" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="9.5" font-weight="500" fill="#334155">子智能体 &amp; 增量通告</text>
-  <rect x="568" y="135" width="28" height="14" rx="7" fill="#3A7BE0" />
-  <circle cx="589" cy="142" r="5" fill="#FFFFFF" />
-
-  <!-- Live tool rows -->
-  <text x="406" y="176" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10" font-weight="600" fill="#334155">实时目录与单工具固定</text>
-  <rect x="404" y="185" width="202" height="24" rx="6" fill="#FFFFFF" stroke="#E2E8F0" />
-  <text x="412" y="200.5" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#1E293B">read / grep / bash</text>
-  <rect x="564" y="190" width="36" height="14" rx="4" fill="#ECFDF5" />
-  <text x="582" y="200" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="8.5" font-weight="600" fill="#047857">常驻</text>
-
-  <rect x="404" y="214" width="202" height="24" rx="6" fill="#FFFFFF" stroke="#E2E8F0" />
-  <text x="412" y="229.5" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#1E293B">mcp__github__*</text>
-  <rect x="564" y="219" width="36" height="14" rx="4" fill="#EFF6FF" />
-  <text x="582" y="229" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="8.5" font-weight="600" fill="#1D4ED8">延迟</text>
-
-  <rect x="404" y="243" width="202" height="24" rx="6" fill="#FFFFFF" stroke="#E2E8F0" />
-  <text x="412" y="258.5" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#1E293B">CreateWorkflow</text>
-  <rect x="564" y="248" width="36" height="14" rx="4" fill="#EFF6FF" />
-  <text x="582" y="258" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="8.5" font-weight="600" fill="#1D4ED8">延迟</text>
+  <!-- Left main conversation surface -->
+  <rect x="20" y="20" width="286" height="260" rx="12" fill="#FFFFFF" stroke="#E4E8F5" />
+  <rect x="34" y="34" width="110" height="10" rx="5" fill="#CBD5F5" />
+  <!-- Deferred tool discovery card -->
+  <rect x="34" y="58" width="258" height="122" rx="10" fill="#F8FAFF" stroke="#E2E8F8" />
+  <circle cx="48" cy="76" r="5" fill="#16A34A" fill-opacity="0.2" />
+  <circle cx="48" cy="76" r="3" fill="#16A34A" />
+  <text x="60" y="80" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="600" fill="#1E293B">延迟工具按需检索</text>
+  <!-- Highlighted ToolSearch pill -->
+  <rect x="44" y="92" width="238" height="30" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.2" />
+  <circle cx="60" cy="107" r="7" fill="url(#ts_pv_zh_blue)" />
+  <text x="74" y="111" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="500" fill="#1D4ED8">ToolSearch · 检索延迟工具</text>
+  <text x="258" y="111" font-family="system-ui,sans-serif" font-size="11" fill="#3B82F6">↗</text>
+  <rect x="44" y="130" width="238" height="26" rx="8" fill="#FFFFFF" stroke="#E5E9F5" />
+  <circle cx="60" cy="143" r="6" fill="url(#ts_pv_zh_teal)" />
+  <rect x="74" y="139" width="122" height="8" rx="4" fill="#CBD5E1" />
+  <!-- Left composer bar -->
+  <rect x="34" y="226" width="258" height="40" rx="10" fill="#F8FAFC" stroke="#E2E8F0" />
+  <rect x="48" y="242" width="118" height="8" rx="4" fill="#CBD5E1" />
+  <circle cx="272" cy="246" r="10" fill="#2563EB" />
+  <!-- Connecting arrow -->
+  <path d="M286 107H316" stroke="#3B82F6" stroke-width="2" stroke-dasharray="4 3" />
+  <path d="M312 102L318 107L312 112" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Right unlocked execution surface -->
+  <rect x="322" y="20" width="298" height="260" rx="12" fill="#FFFFFF" stroke="#D5DFF8" stroke-width="1.5" />
+  <!-- Top strip -->
+  <path d="M322 32C322 25.3726 327.373 20 334 20H608C614.627 20 620 25.3726 620 32V52H322V32Z" fill="#F8FAFF" />
+  <line x1="322" y1="52" x2="620" y2="52" stroke="#E5E9F5" />
+  <rect x="334" y="26" width="160" height="20" rx="6" fill="#FFFFFF" stroke="#E2E8F8" />
+  <circle cx="346" cy="36" r="4" fill="url(#ts_pv_zh_teal)" />
+  <text x="356" y="40" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#0F172A">按需加载 · 已解锁工具</text>
+  <!-- Mode badge -->
+  <rect x="546" y="28" width="62" height="16" rx="8" fill="#EFF6FF" stroke="#BFDBFE" />
+  <text x="577" y="39" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="600" fill="#1D4ED8">工具搜索</text>
+  <!-- Query bubble -->
+  <rect x="444" y="66" width="160" height="28" rx="9" fill="#EEF2FF" />
+  <rect x="456" y="75" width="136" height="6" rx="3" fill="#6366F1" fill-opacity="0.5" />
+  <rect x="492" y="84" width="100" height="5" rx="2.5" fill="#6366F1" fill-opacity="0.3" />
+  <!-- Unlocked tool call row -->
+  <rect x="338" y="106" width="266" height="36" rx="8" fill="#F8FAFC" stroke="#E2E8F0" />
+  <circle cx="353" cy="124" r="5" fill="#10B981" fill-opacity="0.2" />
+  <circle cx="353" cy="124" r="2.5" fill="#10B981" />
+  <text x="365" y="128" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#475569">按需解锁 · 注入命中 Schema 并立即调用</text>
+  <!-- Schema / response block -->
+  <rect x="338" y="154" width="266" height="72" rx="9" fill="#FFFFFF" stroke="#E2E8F0" />
+  <rect x="352" y="168" width="224" height="7" rx="3.5" fill="#334155" fill-opacity="0.72" />
+  <rect x="352" y="182" width="238" height="7" rx="3.5" fill="#64748B" fill-opacity="0.55" />
+  <rect x="352" y="196" width="198" height="7" rx="3.5" fill="#64748B" fill-opacity="0.45" />
+  <rect x="352" y="210" width="144" height="7" rx="3.5" fill="#10B981" fill-opacity="0.5" />
+  <!-- Clean footer -->
+  <rect x="338" y="240" width="266" height="24" rx="7" fill="#F8FAFC" stroke="#E2E8F0" stroke-dasharray="3 3" />
+  <text x="471" y="255" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10" fill="#64748B">初始仅通告工具名 · 用时解锁，不占多余上下文</text>
+  <defs>
+    <linearGradient id="ts_pv_zh_blue" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#69B9FF" />
+      <stop offset="1" stop-color="#324DE2" />
+    </linearGradient>
+    <linearGradient id="ts_pv_zh_teal" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#45E7A4" />
+      <stop offset="1" stop-color="#05909D" />
+    </linearGradient>
+  </defs>
 </svg>
