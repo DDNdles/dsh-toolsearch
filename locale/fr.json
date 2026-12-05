@@ -21,19 +21,19 @@
       "description": "Détermine comment les outils différés découverts sont exposés et appelés",
       "cacheNote": "Auto détecte le support toolUpdate du modèle : déverrouillage natif si supporté, sinon LocalToolSearch + DeferredToolCall pour préserver le cache de préfixe.",
       "auto": {
-        "label": "Automatique (Recommandé)",
+        "label": "Automatique",
         "desc": "Déverrouillage natif si toolUpdate est supporté, sinon mode local"
       },
       "native": {
-        "label": "Déverrouillage natif (ToolSearch)",
-        "desc": "Débloque directement les schémas dans l'agent (compatible PTC)"
+        "label": "Déverrouillage natif",
+        "desc": "Débloque directement les schémas dans l'agent et reste compatible avec PTC"
       },
       "local": {
-        "label": "Mode local (LocalToolSearch)",
+        "label": "Mode local",
         "desc": "Gèle la liste tools pour le cache KV et exécute via DeferredToolCall"
       },
       "off": {
-        "label": "Désactivé (tout charger)",
+        "label": "Désactivé",
         "desc": "Envoie tous les schémas d'outils à chaque tour"
       }
     },
@@ -41,11 +41,11 @@
       "title": "Politique de chargement différé",
       "description": "Choisissez quels outils démarrent uniquement par leur nom",
       "coreResident": {
-        "label": "Outils essentiels résidents (style ZCode)",
+        "label": "Outils essentiels résidents",
         "desc": "Fichiers, recherche et shell résidents ; MCP, plugins et outils secondaires différés"
       },
       "deferAll": {
-        "label": "Tout différer (économie maximale)",
+        "label": "Tout différer",
         "desc": "Seul l'outil de recherche est chargé au démarrage ; tous les autres à la demande"
       },
       "mcpExtensions": {

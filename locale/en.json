@@ -21,19 +21,19 @@
       "description": "Control how discovered deferred tools are exposed and invoked",
       "cacheNote": "Auto inspects each model's mid-conversation toolUpdate capability: capable models (e.g. DeepSeek Messages) use native dynamic unlock; others use LocalToolSearch + DeferredToolCall to preserve prompt prefix caching.",
       "auto": {
-        "label": "Auto (Recommended)",
+        "label": "Auto",
         "desc": "Native dynamic unlock for toolUpdate-capable models; local wrapper mode for all other models"
       },
       "native": {
-        "label": "Native dynamic unlock (ToolSearch)",
+        "label": "Native dynamic unlock",
         "desc": "Unlock matched schemas directly into the agent toolset for native calls and PTC compatibility"
       },
       "local": {
-        "label": "Local wrapper mode (LocalToolSearch)",
+        "label": "Local wrapper mode",
         "desc": "Keep request tools frozen for KV cache stability and execute deferred tools through DeferredToolCall"
       },
       "off": {
-        "label": "Off (load all schemas)",
+        "label": "Off",
         "desc": "Disable deferred loading and send every tool schema upfront on every turn"
       }
     },
@@ -41,11 +41,11 @@
       "title": "Deferral policy",
       "description": "Choose which tools start as name-only entries until searched",
       "coreResident": {
-        "label": "Keep core tools resident (ZCode style)",
+        "label": "Keep core tools resident",
         "desc": "Keep file, search, shell, and basic tools resident; defer MCP, plugin, and secondary tools"
       },
       "deferAll": {
-        "label": "Defer all tools (maximum savings)",
+        "label": "Defer all tools",
         "desc": "Load only the search tool initially; every other tool is name-only until requested"
       },
       "mcpExtensions": {

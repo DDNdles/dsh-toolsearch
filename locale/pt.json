@@ -21,19 +21,19 @@
       "description": "Controla como ferramentas adiadas descobertas são expostas e executadas",
       "cacheNote": "Automático verifica se o modelo suporta toolUpdate: usa desbloqueio nativo quando disponível e LocalToolSearch + DeferredToolCall nos demais para preservar o cache de prefixo.",
       "auto": {
-        "label": "Automático (Recomendado)",
+        "label": "Automático",
         "desc": "Desbloqueio nativo para modelos com toolUpdate; wrapper local para os demais"
       },
       "native": {
-        "label": "Desbloqueio nativo (ToolSearch)",
+        "label": "Desbloqueio nativo",
         "desc": "Libera os esquemas diretamente no agente para chamadas nativas e modo PTC"
       },
       "local": {
-        "label": "Modo wrapper local (LocalToolSearch)",
+        "label": "Modo wrapper local",
         "desc": "Mantém a lista tools congelada para cache KV e executa via DeferredToolCall"
       },
       "off": {
-        "label": "Desativado (carregar tudo)",
+        "label": "Desativado",
         "desc": "Envia todos os esquemas de ferramentas em todas as requisições"
       }
     },
@@ -41,11 +41,11 @@
       "title": "Política de adiamento",
       "description": "Define quais ferramentas começam apenas pelo nome",
       "coreResident": {
-        "label": "Apenas núcleo residente (estilo ZCode)",
+        "label": "Apenas núcleo residente",
         "desc": "Arquivos, busca e shell residentes; MCP, plugins e ferramentas secundárias adiados"
       },
       "deferAll": {
-        "label": "Adiar todas (economia máxima)",
+        "label": "Adiar todas",
         "desc": "Carrega apenas a ferramenta de busca no início; todas as outras sob demanda"
       },
       "mcpExtensions": {

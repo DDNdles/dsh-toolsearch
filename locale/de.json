@@ -21,19 +21,19 @@
       "description": "Legt fest, wie gefundene Tools bereitgestellt und aufgerufen werden",
       "cacheNote": "Auto prüft die toolUpdate-Fähigkeit des Modells: unterstützte Modelle nutzen natives Freischalten, andere LocalToolSearch + DeferredToolCall für stabilen Prompt-Cache.",
       "auto": {
-        "label": "Automatisch (Empfohlen)",
+        "label": "Automatisch",
         "desc": "Natives Freischalten bei toolUpdate-Modellen, sonst lokaler Wrapper-Modus"
       },
       "native": {
-        "label": "Natives Freischalten (ToolSearch)",
-        "desc": "Gefundene Schemas direkt im Agent-Toolset freischalten (inkl. PTC-Unterstützung)"
+        "label": "Natives Freischalten",
+        "desc": "Gefundene Schemas direkt im Agent-Toolset freischalten, auch mit PTC-Unterstützung"
       },
       "local": {
-        "label": "Lokaler Wrapper-Modus (LocalToolSearch)",
+        "label": "Lokaler Wrapper-Modus",
         "desc": "Tools-Liste für KV-Cache eingefroren halten und über DeferredToolCall ausführen"
       },
       "off": {
-        "label": "Aus (alle laden)",
+        "label": "Aus",
         "desc": "Verzögertes Laden deaktivieren und alle Tool-Schemas sofort senden"
       }
     },
@@ -41,11 +41,11 @@
       "title": "Verzögerungsrichtlinie",
       "description": "Wählen Sie, welche Tools zunächst nur namentlich angekündigt werden",
       "coreResident": {
-        "label": "Kern-Tools resident (ZCode-Stil)",
+        "label": "Kern-Tools resident",
         "desc": "Datei-, Such- und Shell-Tools bleiben resident; MCP und Erweiterungen verzögert"
       },
       "deferAll": {
-        "label": "Alle Tools verzögern (maximale Ersparnis)",
+        "label": "Alle Tools verzögern",
         "desc": "Anfangs nur das Such-Tool laden; alle anderen erst nach Suche"
       },
       "mcpExtensions": {

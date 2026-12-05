@@ -21,19 +21,19 @@
       "description": "控制延迟工具在检索后的暴露与调用方式",
       "cacheNote": "自动模式会检测模型是否支持会话内动态工具增量（toolUpdate）：支持时走原生动态解锁，不支持时走 LocalToolSearch + DeferredToolCall 保持请求前缀缓存稳定。",
       "auto": {
-        "label": "自动选择（推荐）",
-        "desc": "支持 toolUpdate 的模型（如 DeepSeek Messages）走原生动态解锁，其余走本地包装模式"
+        "label": "自动选择",
+        "desc": "支持 toolUpdate 的模型走原生动态解锁，其余走本地包装模式"
       },
       "native": {
-        "label": "原生动态解锁（ToolSearch）",
+        "label": "原生动态解锁",
         "desc": "检索后直接解锁工具 schema，下一轮以原生工具名直接调用，同时兼容 PTC 模式"
       },
       "local": {
-        "label": "本地包装模式（LocalToolSearch）",
+        "label": "本地包装模式",
         "desc": "会话请求 tools 列表保持冻结不破坏 KV 缓存，检索后通过 DeferredToolCall 执行"
       },
       "off": {
-        "label": "关闭（全量加载）",
+        "label": "关闭",
         "desc": "禁用工具延迟加载，每次请求直接发送全部工具定义"
       }
     },
@@ -41,11 +41,11 @@
       "title": "延迟加载策略",
       "description": "决定哪些工具在会话开始时仅暴露名称、推迟加载完整 Schema",
       "coreResident": {
-        "label": "仅保留核心常驻（仿 ZCode）",
+        "label": "仅保留核心常驻",
         "desc": "读写、搜索、Shell 与基础交互工具常驻；MCP、插件与其他扩展工具全部延迟"
       },
       "deferAll": {
-        "label": "延迟全部工具（极致省 Token）",
+        "label": "延迟全部工具",
         "desc": "初始仅暴露搜索工具本身，所有工具均只给名字，模型按需检索加载"
       },
       "mcpExtensions": {

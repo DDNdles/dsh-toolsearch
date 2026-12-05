@@ -21,19 +21,19 @@
       "description": "Controla cómo se exponen e invocan las herramientas diferidas",
       "cacheNote": "Auto comprueba si el modelo soporta toolUpdate: usa desbloqueo nativo cuando está disponible y LocalToolSearch + DeferredToolCall en el resto para preservar la caché de prefijo.",
       "auto": {
-        "label": "Automático (Recomendado)",
+        "label": "Automático",
         "desc": "Desbloqueo nativo para modelos con toolUpdate; modo local para los demás"
       },
       "native": {
-        "label": "Desbloqueo nativo (ToolSearch)",
-        "desc": "Desbloquea esquemas directamente en el conjunto de herramientas del agente (compatible con PTC)"
+        "label": "Desbloqueo nativo",
+        "desc": "Desbloquea esquemas directamente en el conjunto de herramientas del agente y es compatible con PTC"
       },
       "local": {
-        "label": "Modo envoltorio local (LocalToolSearch)",
+        "label": "Modo envoltorio local",
         "desc": "Mantiene congelada la lista tools para la caché KV y ejecuta mediante DeferredToolCall"
       },
       "off": {
-        "label": "Desactivado (cargar todo)",
+        "label": "Desactivado",
         "desc": "Envía todos los esquemas de herramientas en cada turno"
       }
     },
@@ -41,11 +41,11 @@
       "title": "Política de carga diferida",
       "description": "Elige qué herramientas comienzan anunciando solo su nombre",
       "coreResident": {
-        "label": "Solo núcleo residente (estilo ZCode)",
+        "label": "Solo núcleo residente",
         "desc": "Mantiene archivos, búsqueda y shell residentes; difiere MCP, plugins y herramientas secundarias"
       },
       "deferAll": {
-        "label": "Diferir todas (máximo ahorro)",
+        "label": "Diferir todas",
         "desc": "Solo carga la herramienta de búsqueda al inicio; todas las demás se cargan al buscarlas"
       },
       "mcpExtensions": {
