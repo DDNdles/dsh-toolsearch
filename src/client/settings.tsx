@@ -7,7 +7,6 @@ import {
   Layers,
   Minus,
   Plus,
-  RefreshCw,
   Search,
   Sparkles,
   Zap,
@@ -437,10 +436,6 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
       <div className="dts-card">
         <div className="dts-section-head">
           <h3>{t('catalog.title')}</h3>
-          <button type="button" className="dts-btn dts-btn-sm" onClick={() => void loadSnapshot()} disabled={loading}>
-            <RefreshCw size={13} />
-            {t('settings.refresh')}
-          </button>
         </div>
         <div className="dts-block">
           <div className="dts-search-row">

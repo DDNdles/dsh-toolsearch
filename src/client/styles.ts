@@ -46,7 +46,6 @@ export const TOOLSEARCH_CSS = `
 .dts-input{flex:1;min-width:0;height:34px;padding:0 10px;border:.5px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px}
 .dts-input:focus{outline:none;border-color:var(--dsw-alias-state-business-primary,#3a7be0)}
 .dts-btn{height:34px;padding:0 12px;border:.5px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-base);font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
-.dts-btn-sm{height:28px;padding:0 10px;font-size:12px}
 .dts-btn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}
 .dts-btn-primary{border-color:var(--dsw-alias-state-business-primary,#3a7be0);background:var(--dsw-alias-state-business-primary,#3a7be0);color:#fff}
 .dts-btn-primary:hover:not(:disabled){filter:brightness(1.06)}
