@@ -19,7 +19,7 @@ export function registerToolSearchCommand(ctx: any, service: ToolSearchService):
 
       switch (sub.toLowerCase()) {
         case 'status': {
-          const snap = service.getCatalogSnapshot(sessionId);
+          const snap = await service.getCatalogSnapshotAsync(sessionId);
           const lines = [
             `dsh-toolsearch · mode=${snap.settings.mode} · policy=${snap.settings.deferPolicy} · max_results=${snap.settings.maxResults}`,
             `Tools: ${snap.savings.totalTools} total (${snap.savings.residentCount} resident, ${snap.savings.deferredCount} deferred)`,
@@ -33,7 +33,7 @@ export function registerToolSearchCommand(ctx: any, service: ToolSearchService):
           return { kind: 'success', text: lines.join('\n') };
         }
         case 'list': {
-          const snap = service.getCatalogSnapshot(sessionId);
+          const snap = await service.getCatalogSnapshotAsync(sessionId);
           const resident = snap.tools.filter((t) => !t.deferred).map((t) => t.name);
           const deferred = snap.tools.filter((t) => t.deferred).map((t) => t.name);
           return {
@@ -46,7 +46,7 @@ export function registerToolSearchCommand(ctx: any, service: ToolSearchService):
         }
         case 'search': {
           if (!arg) return { kind: 'error', text: 'Usage: /toolsearch search <query>' };
-          const result = service.previewSearch(arg);
+          const result = await service.previewSearchAsync(arg);
           if (result.matches.length === 0) {
             return { kind: 'success', text: `No deferred tools matched "${arg}".` };
           }

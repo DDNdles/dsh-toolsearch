@@ -48,16 +48,16 @@ export class ToolSearchRpcService extends TypertRemoteService {
         case 'updateSettings':
           return this.service.updateSettings(payload as ToolSearchSettingsPatch);
         case 'catalog':
-          return this.service.getCatalogSnapshot(
+          return await this.service.getCatalogSnapshotAsync(
             typeof payload.sessionId === 'string' ? payload.sessionId : undefined,
           );
         case 'testSearch': {
           const query = typeof payload.query === 'string' ? payload.query : '';
           const maxResults = typeof payload.maxResults === 'number' ? payload.maxResults : undefined;
-          return this.service.previewSearch(query, maxResults);
+          return await this.service.previewSearchAsync(query, maxResults);
         }
         case 'status':
-          return this.service.getCatalogSnapshot(
+          return await this.service.getCatalogSnapshotAsync(
             typeof payload.sessionId === 'string' ? payload.sessionId : undefined,
           );
         default:

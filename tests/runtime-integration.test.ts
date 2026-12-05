@@ -456,4 +456,132 @@ describe('dsh-toolsearch real DSH runtime integration', () => {
     harness = undefined;
     expect(tools.definitions(main).map((t: any) => t.name)).toContain('schedule_create');
   });
+
+  test('Desktop/Web preset-scoped built-in tools appear in Settings catalog and work across native/local modes', async () => {
+    const ctx: any = new Context();
+    new TypertRegistry(ctx);
+    ctx.provide('remoteAccess', { decide: () => ({ allowed: true }) });
+    new TypertGatewayService(ctx, {
+      websocketHeartbeatIntervalMs: 2000,
+      streamInboxBytes: 262144,
+      websocketCompression: 'deflate',
+    });
+
+    const systemPrompt = new SystemPrompt(ctx, {
+      includeHarnessIdentity: true,
+      includeRuntimeContext: true,
+      personaPrefix: '',
+      personaSuffix: '',
+    });
+    const tools = new ToolsService(ctx);
+    const pipeline = new ToolExecutionPipeline(ctx);
+    tools.setExecutor({
+      describe: (defs: any[]) => ({ schemas: defs.map((def) => projectToolSchema(def, false)) }),
+      execute: (input: any) => executeToolBatch(input, pipeline, () => 4),
+    } as any);
+    ctx.provide('llm', {
+      resolveModelInfo: async () => ({}),
+    });
+
+    const makeTool = (name: string, description: string) =>
+      defineTool({
+        name,
+        description,
+        parameters: { q: { type: 'string' } },
+        output: {
+          schema: { type: 'object', additionalProperties: true },
+          render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }],
+        },
+        execute: async (args) => ({ ok: true, tool: name, args: args as any }),
+      }) as any;
+
+    // Global scope has ONLY extension tools (just like DSH Desktop/Web after dsh-web-app disables base host tools).
+    tools.register(makeTool('CreateWorkflow', 'Create a workflow'));
+    tools.register(makeTool('AmendWorkflow', 'Amend a workflow'));
+
+    // Standard agent preset scope owns built-in resident + deferred tools.
+    const presetKey = { preset: 'standard' };
+    const presetScope = createScope(ctx, presetKey);
+    presetScope.ctx.tools.register(makeTool('read', 'Read workspace file'));
+    presetScope.ctx.tools.register(makeTool('pwsh', 'Run PowerShell'));
+    presetScope.ctx.tools.register(makeTool('job_list', 'List background jobs'));
+
+    const agentPresetMap = new Map<any, { key: unknown }>();
+    ctx.provide('agentPresets', {
+      defaultId: 'standard',
+      definitions: new Map([['standard', { generation: { key: presetKey } }]]),
+      generations: new Map([[presetKey, { key: presetKey }]]),
+      generationFor: (agentCtx: any) => agentPresetMap.get(agentCtx),
+      acquireScope: async () => ({
+        key: presetKey,
+        [Symbol.asyncDispose]: async () => {},
+      }),
+    });
+
+    const fork = ctx.plugin(plugin as any, { homeDir: ':memory:' });
+    await fork;
+
+    try {
+      const rpc = ctx.get('dshToolsearch');
+      const catalog = await rpc.catalog({}, new AbortController().signal);
+      const residentNames = catalog.tools.filter((t: any) => !t.deferred).map((t: any) => t.name);
+      const deferredNames = catalog.tools.filter((t: any) => t.deferred).map((t: any) => t.name);
+
+      // Built-in core tools from the preset are present and listed FIRST as resident!
+      expect(residentNames).toEqual(['pwsh', 'read']);
+      expect(deferredNames).toEqual(['AmendWorkflow', 'CreateWorkflow', 'job_list']);
+      expect(catalog.tools.slice(0, 2).map((t: any) => t.name)).toEqual(['pwsh', 'read']);
+
+      // An agent bound to the preset scope inherits preset tools, defers preset job_list & global CreateWorkflow,
+      // and can execute deferred preset tool `job_list` through DeferredToolCall in local mode.
+      const agent: any = {
+        id: 'preset-agent',
+        session: {
+          id: 'preset-agent',
+          header: { id: 'preset-agent', delegationDepth: 0 },
+          surface: { contentGeneration: 1, nodes: [] },
+          snapshotEvents: () => [],
+        },
+        model: { current: () => ({ provider: 'openai', model: 'gpt-4o' }) },
+      };
+      const agentScope = createScope(ctx, agent, { parent: presetKey });
+      agent.ctx = agentScope.ctx;
+      agentPresetMap.set(agentScope.ctx, { key: presetKey });
+      ctx.emit('agent/created', { agent });
+
+      const toolSet = await tools.resolve({
+        agent,
+        modelSelection: { provider: 'openai', model: 'gpt-4o' },
+        signal: new AbortController().signal,
+      } as any);
+      const assembly = await systemPrompt.assemble({
+        scope: agent,
+        modelSelection: { provider: 'openai', model: 'gpt-4o' },
+        toolSet,
+      } as any);
+      const visibleNames = assembly.tools.map((t: any) => t.name).sort();
+      expect(visibleNames).toEqual([DEFERRED_TOOL_CALL_NAME, LOCAL_TOOL_SEARCH_NAME, 'pwsh', 'read']);
+
+      const callRes = await tools.execute({
+        agent,
+        toolSet,
+        signal: new AbortController().signal,
+        calls: [
+          {
+            id: 'p1',
+            name: DEFERRED_TOOL_CALL_NAME,
+            arguments: JSON.stringify({ name: 'job_list', input: { q: 'running' } }),
+          },
+        ],
+      } as any);
+      expect(callRes.results[0].result.isError).toBe(false);
+      expect((callRes.results[0].result.content[0] as any).text).toContain('job_list');
+
+      toolSet.dispose();
+      await agentScope.dispose();
+    } finally {
+      await fork.dispose();
+      await presetScope.dispose();
+    }
+  });
 });

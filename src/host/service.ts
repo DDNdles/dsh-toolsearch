@@ -66,6 +66,7 @@ interface ManagedAgentState {
   readonly isSubagent: boolean;
   resolvedMode: ResolvedToolSearchMode;
   modelKey: string;
+  knownDefs: Map<string, any>;
   ourDenied: Set<string>;
   externallyDenied: Set<string>;
   restrictDisposer: (() => void) | undefined;
@@ -186,11 +187,18 @@ export class ToolSearchService {
     return next;
   }
 
-  /** Read every global registered tool definition from DSH ToolsService. */
-  private getGlobalDefinitions(): Map<string, any> {
+  private getAgentPresetsService(): any {
+    try {
+      return typeof this.ctx?.get === 'function' ? this.ctx.get('agentPresets') : this.ctx?.agentPresets;
+    } catch {
+      return undefined;
+    }
+  }
+
+  private getScopeDefinitions(scope: unknown): Map<string, any> {
     const map = new Map<string, any>();
     try {
-      const defs = typeof this.ctx?.tools?.definitions === 'function' ? this.ctx.tools.definitions(undefined) : [];
+      const defs = typeof this.ctx?.tools?.definitions === 'function' ? this.ctx.tools.definitions(scope) : [];
       if (Array.isArray(defs)) {
         for (const def of defs) {
           if (def && typeof def.name === 'string') map.set(def.name, def);
@@ -199,6 +207,99 @@ export class ToolSearchService {
     } catch {
       // Tools service may be unavailable during teardown.
     }
+    return map;
+  }
+
+  /** Read every global registered tool definition from DSH ToolsService. */
+  private getGlobalDefinitions(): Map<string, any> {
+    return this.getScopeDefinitions(undefined);
+  }
+
+  private getAgentPresetScopeKey(agent: any): unknown {
+    const agentPresets = this.getAgentPresetsService();
+    if (!agentPresets || typeof agentPresets.generationFor !== 'function') return undefined;
+    try {
+      const gen = (agent?.ctx ? agentPresets.generationFor(agent.ctx) : undefined) ?? agentPresets.generationFor(agent);
+      return gen?.key;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * Read every inherited (global + enclosing agent-preset) tool definition available to `agent`
+   * before our own `agent.ctx.tools.restrict({ deny })` filter is applied.
+   */
+  private getAgentInheritedDefinitions(
+    agent: any,
+    agentView: { visible: Map<string, any>; restrictableNames: Set<string> },
+    knownDefs?: Map<string, any>,
+  ): Map<string, any> {
+    const map = this.getGlobalDefinitions();
+    const presetKey = this.getAgentPresetScopeKey(agent);
+    if (presetKey !== undefined) {
+      for (const [name, def] of this.getScopeDefinitions(presetKey)) {
+        map.set(name, def);
+      }
+    }
+    for (const [name, def] of agentView.visible.entries()) {
+      if (agentView.restrictableNames.has(name)) {
+        map.set(name, def);
+      }
+    }
+    if (knownDefs) {
+      for (const [name, def] of map.entries()) {
+        if (agentView.restrictableNames.has(name)) knownDefs.set(name, def);
+      }
+      for (const name of [...knownDefs.keys()]) {
+        if (!agentView.restrictableNames.has(name)) {
+          knownDefs.delete(name);
+        } else if (!map.has(name)) {
+          map.set(name, knownDefs.get(name));
+        }
+      }
+    }
+    return map;
+  }
+
+  /**
+   * Read the combined catalog across the global root scope and mounted agent presets
+   * (in DSH Desktop/Web, built-in core tools like read/write/edit/pwsh live inside agent presets).
+   */
+  private getCatalogDefinitions(extraScopeKeys: readonly unknown[] = []): Map<string, any> {
+    const map = this.getGlobalDefinitions();
+
+    const mergeScope = (scopeKey: unknown) => {
+      if (scopeKey === undefined || scopeKey === null) return;
+      for (const [name, def] of this.getScopeDefinitions(scopeKey)) {
+        map.set(name, def);
+      }
+    };
+
+    const agentPresets = this.getAgentPresetsService();
+    if (agentPresets) {
+      try {
+        const defaultId = typeof agentPresets.defaultId === 'string' ? agentPresets.defaultId : undefined;
+        const defaultKey = defaultId ? agentPresets.definitions?.get?.(defaultId)?.generation?.key : undefined;
+        if (defaultKey !== undefined) {
+          mergeScope(defaultKey);
+        } else if (agentPresets.generations && typeof agentPresets.generations.keys === 'function') {
+          for (const key of agentPresets.generations.keys()) mergeScope(key);
+        }
+      } catch {
+        // Ignore transient preset registry state.
+      }
+    }
+
+    for (const key of extraScopeKeys) mergeScope(key);
+
+    for (const state of this.managed.values()) {
+      mergeScope(this.getAgentPresetScopeKey(state.agent));
+      for (const [name, def] of state.knownDefs.entries()) {
+        if (!map.has(name)) map.set(name, def);
+      }
+    }
+
     return map;
   }
 
@@ -278,10 +379,11 @@ export class ToolSearchService {
 
     const sessionId = typeof agent?.session?.id === 'string' ? agent.session.id : agentId;
     const hydrated = hydrateSessionToolSearchState(agent?.session);
-    const globalDefs = this.getGlobalDefinitions();
     const agentView = this.getAgentView(agent);
+    const knownDefs = new Map<string, any>();
+    const inheritedDefs = this.getAgentInheritedDefinitions(agent, agentView, knownDefs);
     const externallyDenied = new Set<string>();
-    for (const name of globalDefs.keys()) {
+    for (const name of inheritedDefs.keys()) {
       if (!agentView.visible.has(name) && !isControlToolName(name)) {
         externallyDenied.add(name);
       }
@@ -295,6 +397,7 @@ export class ToolSearchService {
       isSubagent: isAgentSubagent(agent),
       resolvedMode: this.resolveSyncModeHint(agent),
       modelKey: route.provider && route.model ? `${route.provider}/${route.model}` : '',
+      knownDefs,
       ourDenied: new Set(),
       externallyDenied,
       restrictDisposer: undefined,
@@ -364,11 +467,11 @@ export class ToolSearchService {
   /** Recompute and atomically swap `agent.ctx.tools.restrict({ deny })` without triggering re-entrancy loops. */
   syncAgentRestriction(state: ManagedAgentState): void {
     const settings = this.settingsStore.get();
-    const globalDefs = this.getGlobalDefinitions();
     const agentView = this.getAgentView(state.agent);
+    const inheritedDefs = this.getAgentInheritedDefinitions(state.agent, agentView, state.knownDefs);
 
     // Refresh externally-denied tracking without falsely counting our own denials.
-    for (const name of globalDefs.keys()) {
+    for (const name of inheritedDefs.keys()) {
       if (isControlToolName(name)) continue;
       if (agentView.visible.has(name)) {
         state.externallyDenied.delete(name);
@@ -377,7 +480,7 @@ export class ToolSearchService {
       }
     }
     for (const name of [...state.externallyDenied]) {
-      if (!globalDefs.has(name)) state.externallyDenied.delete(name);
+      if (!inheritedDefs.has(name)) state.externallyDenied.delete(name);
     }
 
     const active =
@@ -386,7 +489,7 @@ export class ToolSearchService {
 
     const nextDenied = new Set<string>();
     if (active) {
-      for (const [name, def] of globalDefs.entries()) {
+      for (const [name, def] of inheritedDefs.entries()) {
         if (isControlToolName(name)) continue;
         if (!agentView.restrictableNames.has(name)) continue;
         if (state.externallyDenied.has(name)) continue;
@@ -505,9 +608,9 @@ export class ToolSearchService {
 
   private hasConfiguredDeferredTools(state: ManagedAgentState): boolean {
     const settings = this.settingsStore.get();
-    const globalDefs = this.getGlobalDefinitions();
     const agentView = this.getAgentView(state.agent);
-    for (const [name, def] of globalDefs.entries()) {
+    const inheritedDefs = this.getAgentInheritedDefinitions(state.agent, agentView, state.knownDefs);
+    for (const [name, def] of inheritedDefs.entries()) {
       if (isControlToolName(name)) continue;
       if (!agentView.restrictableNames.has(name)) continue;
       if (state.externallyDenied.has(name)) continue;
@@ -532,13 +635,13 @@ export class ToolSearchService {
     availableNames: Set<string>;
     registeredNames: Set<string>;
   } {
-    const globalDefs = this.getGlobalDefinitions();
     const agentView = this.getAgentView(state.agent);
+    const inheritedDefs = this.getAgentInheritedDefinitions(state.agent, agentView, state.knownDefs);
     const defsByName = new Map<string, any>();
     const registeredNames = new Set<string>();
 
-    // Global tools allowed for this agent (including ones currently hidden only by us).
-    for (const [name, def] of globalDefs.entries()) {
+    // Inherited (global + agent preset) tools allowed for this agent (including ones currently hidden only by us).
+    for (const [name, def] of inheritedDefs.entries()) {
       registeredNames.add(name);
       if (isControlToolName(name)) continue;
       if (state.externallyDenied.has(name)) continue;
@@ -731,8 +834,9 @@ export class ToolSearchService {
 
     const agent = exec?.agent;
     const state = agent ? this.attachAgent(agent) : undefined;
-    const globalDefs = this.getGlobalDefinitions();
-    const targetDef = globalDefs.get(targetName);
+    const targetDef = state
+      ? this.getAgentInheritedDefinitions(state.agent, this.getAgentView(state.agent), state.knownDefs).get(targetName)
+      : this.getCatalogDefinitions().get(targetName);
 
     if (!targetDef || state?.externallyDenied.has(targetName)) {
       throw new Error(`Deferred tool "${targetName}" is not available in this session.`);
@@ -811,16 +915,16 @@ export class ToolSearchService {
   }
 
   /** Produce live catalog, token savings, and per-session stats for Settings UI and `/toolsearch`. */
-  getCatalogSnapshot(sessionId?: string): CatalogSnapshot {
+  getCatalogSnapshot(sessionId?: string, extraScopeKeys: readonly unknown[] = []): CatalogSnapshot {
     const settings = this.settingsStore.get();
-    const globalDefs = this.getGlobalDefinitions();
+    const catalogDefs = this.getCatalogDefinitions(extraScopeKeys);
     const allSchemas: ToolSchemaLike[] = [];
     const deferredNames = new Set<string>();
     const items: CatalogToolItem[] = [];
 
-    for (const name of [...globalDefs.keys()].sort()) {
+    for (const name of [...catalogDefs.keys()]) {
       if (isControlToolName(name)) continue;
-      const def = globalDefs.get(name)!;
+      const def = catalogDefs.get(name)!;
       const schema = toSchemaLike(def);
       allSchemas.push(schema);
 
@@ -848,6 +952,12 @@ export class ToolSearchService {
         ...(mcp ? { mcpServer: mcp.serverName } : {}),
       });
     }
+
+    items.sort(
+      (a, b) =>
+        Number(a.deferred) - Number(b.deferred) ||
+        a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+    );
 
     const activeControls =
       settings.mode === 'off'
@@ -890,9 +1000,30 @@ export class ToolSearchService {
     };
   }
 
-  /** Dry-run search against the current live global catalog for Settings UI & `/toolsearch search`. */
-  previewSearch(query: string, maxResults?: number) {
-    const snapshot = this.getCatalogSnapshot();
+  /** Acquire default preset scope when available so Desktop/Web built-in tools are always included. */
+  async getCatalogSnapshotAsync(sessionId?: string): Promise<CatalogSnapshot> {
+    const agentPresets = this.getAgentPresetsService();
+    if (agentPresets && typeof agentPresets.acquireScope === 'function') {
+      let lease: { key?: unknown; [Symbol.asyncDispose]?: () => Promise<void> } | undefined;
+      try {
+        lease = await agentPresets.acquireScope();
+        return this.getCatalogSnapshot(sessionId, lease?.key !== undefined ? [lease.key] : []);
+      } catch {
+        // Fall back to synchronous inspection if preset acquisition fails.
+      } finally {
+        try {
+          await lease?.[Symbol.asyncDispose]?.();
+        } catch {
+          // Ignore lease disposal errors.
+        }
+      }
+    }
+    return this.getCatalogSnapshot(sessionId);
+  }
+
+  /** Dry-run search against the current live global + preset catalog for Settings UI & `/toolsearch search`. */
+  previewSearch(query: string, maxResults?: number, snapshotOverride?: CatalogSnapshot) {
+    const snapshot = snapshotOverride ?? this.getCatalogSnapshot();
     const candidates: ToolSearchCandidate[] = snapshot.tools.map((tool) => ({
       name: tool.name,
       description: tool.description,
@@ -918,5 +1049,10 @@ export class ToolSearchService {
         };
       }),
     };
+  }
+
+  async previewSearchAsync(query: string, maxResults?: number) {
+    const snapshot = await this.getCatalogSnapshotAsync();
+    return this.previewSearch(query, maxResults, snapshot);
   }
 }
