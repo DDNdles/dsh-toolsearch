@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "title": "Busca de Ferramentas",
+    "description": "Carregamento sob demanda de esquemas de ferramentas: anuncia apenas nomes no início e carrega via ToolSearch / LocalToolSearch",
+    "detail": "docs/DETAIL.md"
+  },
+  "command": {
+    "label": "Busca de Ferramentas",
+    "description": "Ver status de ferramentas adiadas, testar consultas ou alternar modo"
+  },
+  "settings": {
+    "nav": "Busca de Ferramentas",
+    "title": "Configurações de Busca de Ferramentas",
+    "subtitle": "Descoberta preguiçosa no estilo ZCode: apenas nomes no início e esquemas completos sob demanda via ToolSearch",
+    "saved": "Salvo",
+    "refresh": "Atualizar",
+    "loading": "Carregando catálogo…",
+    "defaultTag": "Recomendado",
+    "mode": {
+      "title": "Modo de busca",
+      "description": "Controla como ferramentas adiadas descobertas são expostas e executadas",
+      "cacheNote": "Automático verifica se o modelo suporta toolUpdate: usa desbloqueio nativo quando disponível e LocalToolSearch + DeferredToolCall nos demais para preservar o cache de prefixo.",
+      "auto": {
+        "label": "Automático (Recomendado)",
+        "desc": "Desbloqueio nativo para modelos com toolUpdate; wrapper local para os demais"
+      },
+      "native": {
+        "label": "Desbloqueio nativo (ToolSearch)",
+        "desc": "Libera os esquemas diretamente no agente para chamadas nativas e modo PTC"
+      },
+      "local": {
+        "label": "Modo wrapper local (LocalToolSearch)",
+        "desc": "Mantém a lista tools congelada para cache KV e executa via DeferredToolCall"
+      },
+      "off": {
+        "label": "Desativado (carregar tudo)",
+        "desc": "Envia todos os esquemas de ferramentas em todas as requisições"
+      }
+    },
+    "policy": {
+      "title": "Política de adiamento",
+      "description": "Define quais ferramentas começam apenas pelo nome",
+      "coreResident": {
+        "label": "Apenas núcleo residente (estilo ZCode)",
+        "desc": "Arquivos, busca e shell residentes; MCP, plugins e ferramentas secundárias adiados"
+      },
+      "deferAll": {
+        "label": "Adiar todas (economia máxima)",
+        "desc": "Carrega apenas a ferramenta de busca no início; todas as outras sob demanda"
+      },
+      "mcpExtensions": {
+        "label": "Apenas MCP e extensões",
+        "desc": "Mantém ferramentas internas do DSH residentes e adia MCP e plugins"
+      }
+    },
+    "maxResults": {
+      "title": "Limite padrão de resultados",
+      "description": "Máximo de resultados por busca por palavras-chave (select: não é truncado)",
+      "decrease": "Diminuir",
+      "increase": "Aumentar"
+    },
+    "subagents": {
+      "title": "Aplicar a subagentes",
+      "description": "Subagentes herdam a política de carregamento sob demanda"
+    },
+    "announce": {
+      "title": "Anunciar nomes adiados",
+      "description": "Injeta avisos incrementais compactos <system-reminder> com os nomes disponíveis"
+    }
+  },
+  "stats": {
+    "totalTools": "Ferramentas",
+    "deferredTools": "Adiadas",
+    "residentTools": "Residentes",
+    "tokenSavings": "Economia inicial est.",
+    "schemaEstimate": "Tokens iniciais estimados (completo → adiado)"
+  },
+  "simulator": {
+    "title": "Simulador de busca",
+    "subtitle": "Teste a mesma sintaxe do modelo: select:a,b, prefixo mcp__, +obrigatório e palavras-chave",
+    "placeholder": "Ex.: select:schedule_create, +terminal pty ou workflow",
+    "run": "Testar",
+    "empty": "Nenhuma ferramenta adiada correspondente."
+  },
+  "catalog": {
+    "title": "Catálogo ao vivo e fixação",
+    "subtitle": "Inspecione cada ferramenta e fixe individualmente como residente ou adiada",
+    "filterPlaceholder": "Filtrar por nome, descrição ou dica…",
+    "empty": "Nenhuma ferramenta corresponde ao filtro.",
+    "filter": {
+      "all": "Todas",
+      "deferred": "Adiadas",
+      "resident": "Residentes",
+      "mcp": "MCP"
+    },
+    "state": {
+      "deferred": "Adiada",
+      "resident": "Residente"
+    },
+    "category": {
+      "control": "Controle",
+      "core": "Núcleo",
+      "builtin": "Nativa",
+      "mcp": "MCP",
+      "extension": "Extensão"
+    },
+    "override": {
+      "policy": "Política",
+      "resident": "Residente",
+      "deferred": "Adiada"
+    }
+  },
+  "errors": {
+    "load": "Falha ao carregar catálogo.",
+    "save": "Falha ao salvar configurações.",
+    "search": "Falha na simulação de busca."
+  }
+}

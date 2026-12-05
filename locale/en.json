@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "title": "Tool Search",
+    "description": "Defer full tool schemas at startup—announce names only and let the model discover and load tools on demand via ToolSearch / LocalToolSearch",
+    "detail": "docs/DETAIL.md"
+  },
+  "command": {
+    "label": "Tool Search",
+    "description": "Inspect deferred tool status, test search queries, or switch mode"
+  },
+  "settings": {
+    "nav": "Tool Search",
+    "title": "Tool Search Settings",
+    "subtitle": "ZCode-style lazy tool discovery: expose deferred tool names only at startup and fetch full JSON schemas on demand via ToolSearch",
+    "saved": "Saved",
+    "refresh": "Refresh",
+    "loading": "Loading tool catalog…",
+    "defaultTag": "Recommended",
+    "mode": {
+      "title": "Search mode",
+      "description": "Control how discovered deferred tools are exposed and invoked",
+      "cacheNote": "Auto inspects each model's mid-conversation toolUpdate capability: capable models (e.g. DeepSeek Messages) use native dynamic unlock; others use LocalToolSearch + DeferredToolCall to preserve prompt prefix caching.",
+      "auto": {
+        "label": "Auto (Recommended)",
+        "desc": "Native dynamic unlock for toolUpdate-capable models; local wrapper mode for all other models"
+      },
+      "native": {
+        "label": "Native dynamic unlock (ToolSearch)",
+        "desc": "Unlock matched schemas directly into the agent toolset for native calls and PTC compatibility"
+      },
+      "local": {
+        "label": "Local wrapper mode (LocalToolSearch)",
+        "desc": "Keep request tools frozen for KV cache stability and execute deferred tools through DeferredToolCall"
+      },
+      "off": {
+        "label": "Off (load all schemas)",
+        "desc": "Disable deferred loading and send every tool schema upfront on every turn"
+      }
+    },
+    "policy": {
+      "title": "Deferral policy",
+      "description": "Choose which tools start as name-only entries until searched",
+      "coreResident": {
+        "label": "Keep core tools resident (ZCode style)",
+        "desc": "Keep file, search, shell, and basic tools resident; defer MCP, plugin, and secondary tools"
+      },
+      "deferAll": {
+        "label": "Defer all tools (maximum savings)",
+        "desc": "Load only the search tool initially; every other tool is name-only until requested"
+      },
+      "mcpExtensions": {
+        "label": "Defer MCP & extensions only",
+        "desc": "Keep all first-party DSH built-in tools resident; defer MCP servers and third-party plugins"
+      }
+    },
+    "maxResults": {
+      "title": "Default max search results",
+      "description": "Maximum matches returned per keyword search (exact select: queries are not truncated)",
+      "decrease": "Decrease limit",
+      "increase": "Increase limit"
+    },
+    "subagents": {
+      "title": "Apply to subagents",
+      "description": "Let delegated subagents inherit tool deferral; minimal subagents with zero deferred tools skip automatically"
+    },
+    "announce": {
+      "title": "Announce deferred tool names",
+      "description": "Inject compact incremental <system-reminder> notices listing available or changed deferred tool names"
+    }
+  },
+  "stats": {
+    "totalTools": "Registered tools",
+    "deferredTools": "Deferred",
+    "residentTools": "Resident",
+    "tokenSavings": "Est. initial savings",
+    "schemaEstimate": "Estimated initial schema tokens (full catalog → deferred)"
+  },
+  "simulator": {
+    "title": "Live search simulator",
+    "subtitle": "Test the exact model-facing query syntax: select:a,b, mcp__ prefix, +required, and weighted keywords",
+    "placeholder": "Try: select:schedule_create, +terminal pty, or workflow",
+    "run": "Test search",
+    "empty": "No matching deferred tools. Resident tools are already loaded and excluded from keyword search."
+  },
+  "catalog": {
+    "title": "Live tool catalog & overrides",
+    "subtitle": "Inspect every registered tool with estimated schema tokens and pin individual tools as resident or deferred",
+    "filterPlaceholder": "Filter by tool name, description, or hint…",
+    "empty": "No tools match the current filter.",
+    "filter": {
+      "all": "All",
+      "deferred": "Deferred",
+      "resident": "Resident",
+      "mcp": "MCP"
+    },
+    "state": {
+      "deferred": "Deferred",
+      "resident": "Resident"
+    },
+    "category": {
+      "control": "Control",
+      "core": "Core",
+      "builtin": "Built-in",
+      "mcp": "MCP",
+      "extension": "Extension"
+    },
+    "override": {
+      "policy": "Policy",
+      "resident": "Resident",
+      "deferred": "Deferred"
+    }
+  },
+  "errors": {
+    "load": "Could not load tool catalog.",
+    "save": "Failed to save settings.",
+    "search": "Search preview failed."
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "title": "ツール検索",
+    "description": "開始時にツール名のみを通知し、ToolSearch / LocalToolSearch で必要なスキーマをオンデマンド読込してコンテキスト消費を削減",
+    "detail": "docs/DETAIL.md"
+  },
+  "command": {
+    "label": "ツール検索",
+    "description": "遅延ツールの状態確認・検索テスト・モード切替"
+  },
+  "settings": {
+    "nav": "ツール検索",
+    "title": "ツール検索設定",
+    "subtitle": "ZCode 風のオンデマンド遅延読込：初回はツール名のみ通知し、必要時に ToolSearch でスキーマを取得します",
+    "saved": "保存しました",
+    "refresh": "更新",
+    "loading": "ツール一覧を読み込み中…",
+    "defaultTag": "推奨",
+    "mode": {
+      "title": "検索モード",
+      "description": "検索された遅延ツールの公開と実行方式を選択",
+      "cacheNote": "自動モードではモデルの toolUpdate 対応を判定し、対応モデルはネイティブ動的解放、非対応モデルはキャッシュ維持のため LocalToolSearch + DeferredToolCall を使用します。",
+      "auto": {
+        "label": "自動（推奨）",
+        "desc": "toolUpdate 対応モデルはネイティブ解放、その他はローカルラッパーを使用"
+      },
+      "native": {
+        "label": "ネイティブ動的解放（ToolSearch）",
+        "desc": "検索後にツールスキーマを直接解放し、通常ツールとして呼び出し（PTC 対応）"
+      },
+      "local": {
+        "label": "ローカルラッパー（LocalToolSearch）",
+        "desc": "リクエストの tools 配列を固定して KV キャッシュを維持し、DeferredToolCall 経由で実行"
+      },
+      "off": {
+        "label": "オフ（全量読込）",
+        "desc": "遅延読込を無効化し、すべてのツール定義を毎回送信します"
+      }
+    },
+    "policy": {
+      "title": "遅延ポリシー",
+      "description": "初期状態で名前のみ公開するツール範囲を選択",
+      "coreResident": {
+        "label": "コアツールのみ常駐（ZCode 準拠）",
+        "desc": "ファイル・検索・シェル等の基本ツールは常駐、MCP や拡張ツールを遅延"
+      },
+      "deferAll": {
+        "label": "全ツールを遅延（最大節約）",
+        "desc": "初回は検索ツールのみ読み込み、その他はすべて必要時に検索して利用"
+      },
+      "mcpExtensions": {
+        "label": "MCP と拡張のみ遅延",
+        "desc": "DSH 標準ツールはすべて常駐し、MCP とサードパーティプラグインのみ遅延"
+      }
+    },
+    "maxResults": {
+      "title": "既定の最大検索件数",
+      "description": "キーワード検索で返す最大件数（select: による直接指定は切り捨てません）",
+      "decrease": "減らす",
+      "increase": "増やす"
+    },
+    "subagents": {
+      "title": "サブエージェントにも適用",
+      "description": "サブエージェントにも遅延読込を継承（対象ツールが 0 件の場合は自動無効化）"
+    },
+    "announce": {
+      "title": "遅延ツール名を差分通知",
+      "description": "利用可能または変更された遅延ツール名を簡潔な <system-reminder> で通知"
+    }
+  },
+  "stats": {
+    "totalTools": "登録ツール数",
+    "deferredTools": "遅延中",
+    "residentTools": "常駐",
+    "tokenSavings": "推定削減率",
+    "schemaEstimate": "初回スキーマ推定トークン（全量 → 遅延適用後）"
+  },
+  "simulator": {
+    "title": "検索シミュレーター",
+    "subtitle": "モデルと同一の検索文法を確認：select:a,b、mcp__ プレフィックス、+必須語、キーワード",
+    "placeholder": "例：select:schedule_create、+terminal pty、workflow",
+    "run": "検索テスト",
+    "empty": "一致する遅延ツールはありません。常駐ツールは既に読み込まれています。"
+  },
+  "catalog": {
+    "title": "ツールカタログと個別固定",
+    "subtitle": "登録済みツールと推定トークンを確認し、個別に常駐または遅延を固定できます",
+    "filterPlaceholder": "ツール名・説明・ヒントで絞り込み…",
+    "empty": "条件に一致するツールがありません。",
+    "filter": {
+      "all": "すべて",
+      "deferred": "遅延",
+      "resident": "常駐",
+      "mcp": "MCP"
+    },
+    "state": {
+      "deferred": "遅延",
+      "resident": "常駐"
+    },
+    "category": {
+      "control": "制御",
+      "core": "コア",
+      "builtin": "標準",
+      "mcp": "MCP",
+      "extension": "拡張"
+    },
+    "override": {
+      "policy": "自動",
+      "resident": "常駐",
+      "deferred": "遅延"
+    }
+  },
+  "errors": {
+    "load": "ツールカタログの読み込みに失敗しました。",
+    "save": "設定の保存に失敗しました。",
+    "search": "検索テストに失敗しました。"
+  }
+}

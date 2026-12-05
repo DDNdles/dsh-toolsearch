@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "title": "Tool-Suche",
+    "description": "Lädt Tool-Schemas erst bei Bedarf: Zu Beginn werden nur Tool-Namen angekündigt und per ToolSearch / LocalToolSearch nachgeladen",
+    "detail": "docs/DETAIL.md"
+  },
+  "command": {
+    "label": "Tool-Suche",
+    "description": "Status verzögerter Tools prüfen, Suche testen oder Modus wechseln"
+  },
+  "settings": {
+    "nav": "Tool-Suche",
+    "title": "Tool-Suche Einstellungen",
+    "subtitle": "Verzögertes Tool-Laden nach ZCode-Vorbild: nur Namen beim Start, vollständige Schemas bei Bedarf über ToolSearch",
+    "saved": "Gespeichert",
+    "refresh": "Aktualisieren",
+    "loading": "Tool-Katalog wird geladen…",
+    "defaultTag": "Empfohlen",
+    "mode": {
+      "title": "Suchmodus",
+      "description": "Legt fest, wie gefundene Tools bereitgestellt und aufgerufen werden",
+      "cacheNote": "Auto prüft die toolUpdate-Fähigkeit des Modells: unterstützte Modelle nutzen natives Freischalten, andere LocalToolSearch + DeferredToolCall für stabilen Prompt-Cache.",
+      "auto": {
+        "label": "Automatisch (Empfohlen)",
+        "desc": "Natives Freischalten bei toolUpdate-Modellen, sonst lokaler Wrapper-Modus"
+      },
+      "native": {
+        "label": "Natives Freischalten (ToolSearch)",
+        "desc": "Gefundene Schemas direkt im Agent-Toolset freischalten (inkl. PTC-Unterstützung)"
+      },
+      "local": {
+        "label": "Lokaler Wrapper-Modus (LocalToolSearch)",
+        "desc": "Tools-Liste für KV-Cache eingefroren halten und über DeferredToolCall ausführen"
+      },
+      "off": {
+        "label": "Aus (alle laden)",
+        "desc": "Verzögertes Laden deaktivieren und alle Tool-Schemas sofort senden"
+      }
+    },
+    "policy": {
+      "title": "Verzögerungsrichtlinie",
+      "description": "Wählen Sie, welche Tools zunächst nur namentlich angekündigt werden",
+      "coreResident": {
+        "label": "Kern-Tools resident (ZCode-Stil)",
+        "desc": "Datei-, Such- und Shell-Tools bleiben resident; MCP und Erweiterungen verzögert"
+      },
+      "deferAll": {
+        "label": "Alle Tools verzögern (maximale Ersparnis)",
+        "desc": "Anfangs nur das Such-Tool laden; alle anderen erst nach Suche"
+      },
+      "mcpExtensions": {
+        "label": "Nur MCP & Erweiterungen verzögern",
+        "desc": "Alle integrierten DSH-Tools resident halten; nur MCP und Plugins verzögern"
+      }
+    },
+    "maxResults": {
+      "title": "Standard-Trefferlimit",
+      "description": "Maximale Treffer pro Stichwortsuche (select: wird nicht abgeschnitten)",
+      "decrease": "Verringern",
+      "increase": "Erhöhen"
+    },
+    "subagents": {
+      "title": "Auf Subagenten anwenden",
+      "description": "Subagenten erben die Verzögerungsrichtlinie automatisch"
+    },
+    "announce": {
+      "title": "Verzögerte Namen ankündigen",
+      "description": "Kompakte inkrementelle <system-reminder>-Hinweise für neue oder entfernte Tool-Namen"
+    }
+  },
+  "stats": {
+    "totalTools": "Registrierte Tools",
+    "deferredTools": "Verzögert",
+    "residentTools": "Resident",
+    "tokenSavings": "Geschätzte Ersparnis",
+    "schemaEstimate": "Geschätzte initiale Schema-Tokens (voll → verzögert)"
+  },
+  "simulator": {
+    "title": "Live-Suchsimulator",
+    "subtitle": "Testen Sie dieselbe Suchsyntax wie das Modell: select:a,b, mcp__-Präfix, +erforderlich, Stichwörter",
+    "placeholder": "z. B. select:schedule_create, +terminal pty oder workflow",
+    "run": "Suchen",
+    "empty": "Keine passenden verzögerten Tools gefunden."
+  },
+  "catalog": {
+    "title": "Live-Tool-Katalog & Ausnahmen",
+    "subtitle": "Alle registrierten Tools mit Token-Schätzung prüfen und einzeln anpinnen",
+    "filterPlaceholder": "Nach Name, Beschreibung oder Hinweis filtern…",
+    "empty": "Keine Tools entsprechen dem Filter.",
+    "filter": {
+      "all": "Alle",
+      "deferred": "Verzögert",
+      "resident": "Resident",
+      "mcp": "MCP"
+    },
+    "state": {
+      "deferred": "Verzögert",
+      "resident": "Resident"
+    },
+    "category": {
+      "control": "Steuerung",
+      "core": "Kern",
+      "builtin": "Standard",
+      "mcp": "MCP",
+      "extension": "Erweiterung"
+    },
+    "override": {
+      "policy": "Richtlinie",
+      "resident": "Resident",
+      "deferred": "Verzögert"
+    }
+  },
+  "errors": {
+    "load": "Tool-Katalog konnte nicht geladen werden.",
+    "save": "Einstellungen konnten nicht gespeichert werden.",
+    "search": "Suchvorschau fehlgeschlagen."
+  }
+}

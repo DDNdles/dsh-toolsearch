@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 340" width="1040" height="340" fill="none">
+  <rect x="0.5" y="0.5" width="1039" height="339" rx="16" fill="#F7F6F2" stroke="#E3E1DA" />
+  <clipPath id="card"><rect x="0.5" y="0.5" width="1039" height="339" rx="16" /></clipPath>
+  <g clip-path="url(#card)" stroke="#E8E6DE" stroke-width="1.2">
+    <circle cx="1040" cy="340" r="64" />
+    <circle cx="1040" cy="340" r="96" />
+    <circle cx="1040" cy="340" r="128" stroke-dasharray="2 6" stroke-linecap="round" />
+  </g>
+  <!-- Eyebrow -->
+  <rect x="56" y="50" width="8" height="8" fill="#1F5FC9" />
+  <text x="76" y="58.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" font-weight="600" letter-spacing="1.4" fill="#6B6F76">DEEPSEEK HARNESS · PLUGIN · V0.1.0</text>
+  <!-- Icon + Title -->
+  <rect x="56" y="82" width="54" height="54" rx="12" fill="#FFFFFF" stroke="#DFDDD5" stroke-width="1.2" />
+  <g transform="translate(63,89) scale(0.625)" stroke="#1F5FC9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="28" cy="28" r="15" fill="#FFFFFF" />
+    <path d="M39 39l13 13M22 28h12M28 22v12" />
+    <circle cx="49" cy="15" r="5" fill="#3A7BE0" stroke="none" />
+  </g>
+  <text x="128" y="123" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="42" font-weight="800" letter-spacing="-0.8" fill="#15181E">dsh-toolsearch</text>
+  <!-- Chinese Subtitle -->
+  <text x="56" y="172" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="20" font-weight="600" fill="#2B2F36">按需延迟加载 · 仅通告工具名，检索即用</text>
+  <text x="56" y="204" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="14" fill="#5D6470">仿 ZCode ToolSearch 双模架构：Native 动态解锁与 Local 缓存冻结</text>
+  <!-- Feature chips -->
+  <rect x="56" y="232" width="114" height="28" rx="7" fill="#FFFFFF" stroke="#DFDDD5" />
+  <text x="113" y="250" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="600" fill="#1F5FC9">ToolSearch</text>
+  <rect x="180" y="232" width="142" height="28" rx="7" fill="#FFFFFF" stroke="#DFDDD5" />
+  <text x="251" y="250" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="600" fill="#1F5FC9">DeferredToolCall</text>
+  <rect x="332" y="232" width="124" height="28" rx="7" fill="#EFF6FF" stroke="#BFDBFE" />
+  <text x="394" y="250" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.5" font-weight="600" fill="#1D4ED8">KV 缓存友好</text>
+  <!-- Right schematic diagram -->
+  <rect x="562" y="42" width="424" height="256" rx="14" fill="#FFFFFF" stroke="#DFDDD5" stroke-width="1.2" />
+  <!-- Left column: Name-only catalog -->
+  <rect x="584" y="64" width="132" height="212" rx="10" fill="#F8FAFF" stroke="#D8E2FA" />
+  <text x="650" y="84" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10.5" font-weight="700" fill="#1E293B">初始仅暴露名称</text>
+  <rect x="594" y="96" width="112" height="22" rx="5" fill="#FFFFFF" stroke="#E2E8F0" />
+  <text x="602" y="110.5" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#475569">mcp__github__*</text>
+  <rect x="594" y="124" width="112" height="22" rx="5" fill="#FFFFFF" stroke="#E2E8F0" />
+  <text x="602" y="138.5" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#475569">schedule_create</text>
+  <rect x="594" y="152" width="112" height="22" rx="5" fill="#FFFFFF" stroke="#E2E8F0" />
+  <text x="602" y="166.5" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#475569">terminal_open</text>
+  <rect x="594" y="180" width="112" height="22" rx="5" fill="#FFFFFF" stroke="#E2E8F0" />
+  <text x="602" y="194.5" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#475569">CreateWorkflow</text>
+  <rect x="594" y="212" width="112" height="22" rx="5" fill="#EFF6FF" stroke="#BFDBFE" />
+  <text x="650" y="226.5" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="9.5" font-weight="600" fill="#1D4ED8">+20 工具零 Schema</text>
+  <text x="650" y="262" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#64748B">&lt;system-reminder&gt;</text>
+
+  <!-- Arrow 1 -->
+  <path d="M718 148H752" stroke="#3A7BE0" stroke-width="2" />
+  <path d="M747 143L754 148L747 153" stroke="#3A7BE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Right top: ToolSearch -->
+  <rect x="758" y="64" width="206" height="92" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3" />
+  <text x="772" y="85" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="700" fill="#1D4ED8">ToolSearch(query)</text>
+  <text x="772" y="105" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#334155">select:mcp__github__pr</text>
+  <text x="772" y="122" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#334155">+schedule cron</text>
+  <text x="772" y="142" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="9.5" fill="#1F5FC9">精确选择 · MCP 短名 · 关键词评分</text>
+
+  <!-- Arrow 2 -->
+  <path d="M861 158V184" stroke="#16A34A" stroke-width="2" />
+  <path d="M856 179L861 186L866 179" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Right bottom: Loaded & Callable -->
+  <rect x="758" y="190" width="206" height="86" rx="10" fill="#ECFDF5" stroke="#86EFAC" stroke-width="1.3" />
+  <text x="772" y="211" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700" fill="#047857">按需注入完整 Schema</text>
+  <text x="772" y="231" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#065F46">Native → 下一轮原生直接调用</text>
+  <text x="772" y="248" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#065F46">Local  → DeferredToolCall 执行</text>
+  <text x="772" y="265" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="9.5" font-weight="600" fill="#15803D">支持冷恢复 · 压缩提升 · 权限守卫</text>
+</svg>

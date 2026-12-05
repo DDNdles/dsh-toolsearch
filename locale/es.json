@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "title": "Búsqueda de herramientas",
+    "description": "Carga diferida de esquemas bajo demanda: anuncia solo los nombres al inicio y permite buscar herramientas con ToolSearch / LocalToolSearch",
+    "detail": "docs/DETAIL.md"
+  },
+  "command": {
+    "label": "Búsqueda de herramientas",
+    "description": "Ver estado de herramientas diferidas, probar búsquedas o cambiar de modo"
+  },
+  "settings": {
+    "nav": "Búsqueda de herramientas",
+    "title": "Ajustes de búsqueda de herramientas",
+    "subtitle": "Descubrimiento diferido al estilo ZCode: solo nombres al inicio y esquemas completos bajo demanda con ToolSearch",
+    "saved": "Guardado",
+    "refresh": "Actualizar",
+    "loading": "Cargando catálogo…",
+    "defaultTag": "Recomendado",
+    "mode": {
+      "title": "Modo de búsqueda",
+      "description": "Controla cómo se exponen e invocan las herramientas diferidas",
+      "cacheNote": "Auto comprueba si el modelo soporta toolUpdate: usa desbloqueo nativo cuando está disponible y LocalToolSearch + DeferredToolCall en el resto para preservar la caché de prefijo.",
+      "auto": {
+        "label": "Automático (Recomendado)",
+        "desc": "Desbloqueo nativo para modelos con toolUpdate; modo local para los demás"
+      },
+      "native": {
+        "label": "Desbloqueo nativo (ToolSearch)",
+        "desc": "Desbloquea esquemas directamente en el conjunto de herramientas del agente (compatible con PTC)"
+      },
+      "local": {
+        "label": "Modo envoltorio local (LocalToolSearch)",
+        "desc": "Mantiene congelada la lista tools para la caché KV y ejecuta mediante DeferredToolCall"
+      },
+      "off": {
+        "label": "Desactivado (cargar todo)",
+        "desc": "Envía todos los esquemas de herramientas en cada turno"
+      }
+    },
+    "policy": {
+      "title": "Política de carga diferida",
+      "description": "Elige qué herramientas comienzan anunciando solo su nombre",
+      "coreResident": {
+        "label": "Solo núcleo residente (estilo ZCode)",
+        "desc": "Mantiene archivos, búsqueda y shell residentes; difiere MCP, plugins y herramientas secundarias"
+      },
+      "deferAll": {
+        "label": "Diferir todas (máximo ahorro)",
+        "desc": "Solo carga la herramienta de búsqueda al inicio; todas las demás se cargan al buscarlas"
+      },
+      "mcpExtensions": {
+        "label": "Solo MCP y extensiones",
+        "desc": "Mantiene residentes las herramientas integradas de DSH y difiere MCP y plugins"
+      }
+    },
+    "maxResults": {
+      "title": "Límite de resultados por búsqueda",
+      "description": "Máximo de coincidencias por palabras clave (select: no se trunca)",
+      "decrease": "Reducir",
+      "increase": "Aumentar"
+    },
+    "subagents": {
+      "title": "Aplicar a subagentes",
+      "description": "Los subagentes heredan la carga diferida automáticamente"
+    },
+    "announce": {
+      "title": "Anunciar nombres diferidos",
+      "description": "Inserta avisos incrementales compactos <system-reminder> con los nombres disponibles"
+    }
+  },
+  "stats": {
+    "totalTools": "Herramientas",
+    "deferredTools": "Diferidas",
+    "residentTools": "Residentes",
+    "tokenSavings": "Ahorro inicial est.",
+    "schemaEstimate": "Tokens iniciales de esquema estimados (completo → diferido)"
+  },
+  "simulator": {
+    "title": "Simulador de búsqueda",
+    "subtitle": "Prueba la sintaxis exacta del modelo: select:a,b, prefijo mcp__, +obligatorio y palabras clave",
+    "placeholder": "Ej.: select:schedule_create, +terminal pty o workflow",
+    "run": "Probar",
+    "empty": "No hay herramientas diferidas coincidentes."
+  },
+  "catalog": {
+    "title": "Catálogo en vivo y fijación",
+    "subtitle": "Inspecciona cada herramienta, sus tokens estimados y fíjala como residente o diferida",
+    "filterPlaceholder": "Filtrar por nombre, descripción o pista…",
+    "empty": "No hay herramientas para este filtro.",
+    "filter": {
+      "all": "Todas",
+      "deferred": "Diferidas",
+      "resident": "Residentes",
+      "mcp": "MCP"
+    },
+    "state": {
+      "deferred": "Diferida",
+      "resident": "Residente"
+    },
+    "category": {
+      "control": "Control",
+      "core": "Núcleo",
+      "builtin": "Integrada",
+      "mcp": "MCP",
+      "extension": "Extensión"
+    },
+    "override": {
+      "policy": "Política",
+      "resident": "Residente",
+      "deferred": "Diferida"
+    }
+  },
+  "errors": {
+    "load": "No se pudo cargar el catálogo.",
+    "save": "No se pudieron guardar los ajustes.",
+    "search": "Falló la prueba de búsqueda."
+  }
+}

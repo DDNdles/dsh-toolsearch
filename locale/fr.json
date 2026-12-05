@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "title": "Recherche d'outils",
+    "description": "Chargement différé des schémas à la demande : annonce uniquement les noms au démarrage et charge via ToolSearch / LocalToolSearch",
+    "detail": "docs/DETAIL.md"
+  },
+  "command": {
+    "label": "Recherche d'outils",
+    "description": "Consulter l'état des outils différés, tester une requête ou changer de mode"
+  },
+  "settings": {
+    "nav": "Recherche d'outils",
+    "title": "Paramètres de recherche d'outils",
+    "subtitle": "Découverte différée inspirée de ZCode : seuls les noms sont exposés au démarrage, les schémas complets sont chargés à la demande",
+    "saved": "Enregistré",
+    "refresh": "Actualiser",
+    "loading": "Chargement du catalogue…",
+    "defaultTag": "Recommandé",
+    "mode": {
+      "title": "Mode de recherche",
+      "description": "Détermine comment les outils différés découverts sont exposés et appelés",
+      "cacheNote": "Auto détecte le support toolUpdate du modèle : déverrouillage natif si supporté, sinon LocalToolSearch + DeferredToolCall pour préserver le cache de préfixe.",
+      "auto": {
+        "label": "Automatique (Recommandé)",
+        "desc": "Déverrouillage natif si toolUpdate est supporté, sinon mode local"
+      },
+      "native": {
+        "label": "Déverrouillage natif (ToolSearch)",
+        "desc": "Débloque directement les schémas dans l'agent (compatible PTC)"
+      },
+      "local": {
+        "label": "Mode local (LocalToolSearch)",
+        "desc": "Gèle la liste tools pour le cache KV et exécute via DeferredToolCall"
+      },
+      "off": {
+        "label": "Désactivé (tout charger)",
+        "desc": "Envoie tous les schémas d'outils à chaque tour"
+      }
+    },
+    "policy": {
+      "title": "Politique de chargement différé",
+      "description": "Choisissez quels outils démarrent uniquement par leur nom",
+      "coreResident": {
+        "label": "Outils essentiels résidents (style ZCode)",
+        "desc": "Fichiers, recherche et shell résidents ; MCP, plugins et outils secondaires différés"
+      },
+      "deferAll": {
+        "label": "Tout différer (économie maximale)",
+        "desc": "Seul l'outil de recherche est chargé au démarrage ; tous les autres à la demande"
+      },
+      "mcpExtensions": {
+        "label": "MCP et extensions uniquement",
+        "desc": "Conserve les outils natifs DSH résidents ; diffère MCP et plugins tiers"
+      }
+    },
+    "maxResults": {
+      "title": "Nombre maximal de résultats",
+      "description": "Limite par recherche par mots-clés (select: n'est jamais tronqué)",
+      "decrease": "Diminuer",
+      "increase": "Augmenter"
+    },
+    "subagents": {
+      "title": "Appliquer aux sous-agents",
+      "description": "Les sous-agents héritent de la politique de chargement différé"
+    },
+    "announce": {
+      "title": "Annoncer les noms différés",
+      "description": "Injecte des avis incrémentaux <system-reminder> listant les outils différés disponibles"
+    }
+  },
+  "stats": {
+    "totalTools": "Outils enregistrés",
+    "deferredTools": "Différés",
+    "residentTools": "Résidents",
+    "tokenSavings": "Économie initiale est.",
+    "schemaEstimate": "Tokens initiaux estimés (complet → différé)"
+  },
+  "simulator": {
+    "title": "Simulateur de recherche",
+    "subtitle": "Testez la syntaxe exacte du modèle : select:a,b, préfixe mcp__, +requis et mots-clés",
+    "placeholder": "Ex. : select:schedule_create, +terminal pty ou workflow",
+    "run": "Tester",
+    "empty": "Aucun outil différé correspondant."
+  },
+  "catalog": {
+    "title": "Catalogue en direct et épinglage",
+    "subtitle": "Inspectez chaque outil et épinglez-le individuellement comme résident ou différé",
+    "filterPlaceholder": "Filtrer par nom, description ou indice…",
+    "empty": "Aucun outil ne correspond au filtre.",
+    "filter": {
+      "all": "Tous",
+      "deferred": "Différés",
+      "resident": "Résidents",
+      "mcp": "MCP"
+    },
+    "state": {
+      "deferred": "Différé",
+      "resident": "Résident"
+    },
+    "category": {
+      "control": "Contrôle",
+      "core": "Essentiel",
+      "builtin": "Intégré",
+      "mcp": "MCP",
+      "extension": "Extension"
+    },
+    "override": {
+      "policy": "Politique",
+      "resident": "Résident",
+      "deferred": "Différé"
+    }
+  },
+  "errors": {
+    "load": "Impossible de charger le catalogue.",
+    "save": "Échec de l'enregistrement.",
+    "search": "Échec du test de recherche."
+  }
+}
