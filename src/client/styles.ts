@@ -3,7 +3,7 @@
  *
  * Every surface, label, and border resolves through `--dsw-alias-*` tokens so light
  * and dark themes match native DSH seamlessly. Interactive controls (Menu, Button,
- * Switch, Input, Pill, SegmentedControl, Tag, Tooltip) and icons come directly from
+ * Switch, Input, Pill, SegmentedControl, Tag, HoverCard) and icons come directly from
  * `@deepseek-ai/dsh-client-ui-primitives`.
  */
 export const TOOLSEARCH_CSS = `
@@ -85,20 +85,6 @@ export const TOOLSEARCH_CSS = `
   transition: background-color 140ms ease;
 }
 
-.dts-selector-main {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-}
-
-.dts-selector-icon {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  color: var(--dsw-alias-label-secondary);
-}
-
 .dts-selector-label {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -124,10 +110,6 @@ export const TOOLSEARCH_CSS = `
 .dts-option-menu [role='menuitem'] {
   align-items: flex-start;
   padding-block: 7px;
-}
-
-.dts-option-menu [role='menuitem'] > span:first-child {
-  margin-top: 3px;
 }
 
 .dts-menu-option {
@@ -212,8 +194,14 @@ export const TOOLSEARCH_CSS = `
   min-width: 0;
 }
 
-.dts-sim-btn {
-  height: 32px;
+.dts .dts-search-input {
+  height: 40px;
+  padding: 0 14px;
+  gap: 8px;
+}
+
+.dts .dts-sim-btn {
+  height: 40px;
   flex-shrink: 0;
 }
 
@@ -260,12 +248,36 @@ export const TOOLSEARCH_CSS = `
   flex: 1;
 }
 
+.dts-tool-meta [data-tone='quiet'] {
+  padding-inline: 2px;
+  font-weight: 400;
+}
+
 .dts-tool-name {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 13px;
   font-weight: 500;
   line-height: 20px;
   color: var(--dsw-alias-label-primary);
+  word-break: break-word;
+}
+
+/* Tool description HoverCard (light white surface in light mode, dark in dark mode) */
+div:has(> .dts-hover-desc) {
+  z-index: 1100;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+[data-hovercard-bridge]:has(+ div > .dts-hover-desc) {
+  z-index: 1100;
+}
+
+.dts-hover-desc {
+  padding: 4px 6px;
+  font-size: 12.5px;
+  line-height: 19px;
+  color: var(--dsw-alias-label-primary);
+  white-space: pre-line;
   word-break: break-word;
 }
 

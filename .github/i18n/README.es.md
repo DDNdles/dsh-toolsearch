@@ -60,7 +60,7 @@ cd dsh-toolsearch
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-toolsearch-0.1.3.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-toolsearch-0.1.4.tgz
 ```
 
 <img alt="03" src="../assets/route-03.svg" width="100%" />

@@ -17,16 +17,10 @@ declare module '@deepseek-ai/dsh-client-ui-primitives' {
 
   export type IconComponent = (props: IconProps) => JSX.Element;
 
-  export const IconArchiveCheckOutlineRegular: IconComponent;
-  export const IconArchiveOutlineRegular: IconComponent;
   export const IconChevronDownOutlineRegular: IconComponent;
-  export const IconCloseOutlineRegular: IconComponent;
-  export const IconGaugeOutlineRegular: IconComponent;
   export const IconPlusOutlineRegular: IconComponent;
   export const IconSearchOutlineMedium: IconComponent;
   export const IconSearchOutlineRegular: IconComponent;
-  export const IconSlidersTwoOutlineRegular: IconComponent;
-  export const IconSparkleRegular: IconComponent;
   export const IconWarningOutlineRegular: IconComponent;
 
   export type ButtonVariant = 'primary' | 'ghost' | 'outline' | 'toolbar';
@@ -148,16 +142,26 @@ declare module '@deepseek-ai/dsh-client-ui-primitives' {
     children?: ReactNode;
   }): JSX.Element;
 
-  export type TooltipSide = 'top' | 'bottom' | 'left' | 'right';
+  export function HoverCard(
+    props: {
+      anchor: ReactNode;
+      inline?: boolean;
+      fitContent?: boolean;
+      content: ReactNode;
+      openDelayMs?: number;
+      disabled?: boolean;
+      grouped?: boolean;
+      variant?: 'compact' | 'preview';
+      widthAnchorRef?: RefObject<HTMLElement | null>;
+    } & (
+      | { copyText?: string | undefined; copyLabel: string; copiedLabel: string }
+      | { copyText?: undefined; copyLabel?: string; copiedLabel?: string }
+    ),
+  ): JSX.Element;
 
-  export function Tooltip(props: {
-    label: string;
-    side?: TooltipSide;
-    delayMs?: number;
-    focusDelayMs?: number;
-    portal?: boolean;
-    disabled?: boolean;
-    maxWidth?: number;
+  export function HoverCardGroup(props: {
     children: ReactNode;
+    className?: string | undefined;
+    as?: 'div' | 'span';
   }): JSX.Element;
 }
