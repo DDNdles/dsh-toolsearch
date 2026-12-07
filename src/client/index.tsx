@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search } from 'lucide-react';
+import { IconSearchOutlineMedium, IconSearchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives';
 import de from '../../locale/de.json' with { type: 'json' };
 import en from '../../locale/en.json' with { type: 'json' };
 import es from '../../locale/es.json' with { type: 'json' };
@@ -21,7 +21,7 @@ const COMMAND_NAME = 'toolsearch';
 type Translator = (key: string, params?: Record<string, unknown>) => string;
 
 export function ToolSearchIcon({ size }: { size?: number }) {
-  return <Search size={size ?? 14} strokeWidth={1.75} />;
+  return <IconSearchOutlineRegular size={size ?? 14} />;
 }
 
 function matchesCommandLabel(label: string, query: string): boolean {
@@ -150,7 +150,7 @@ export function apply(ctx: any) {
           id: SECTION_ID,
           locale: NS,
         },
-        ({ size }: any) => <Search size={size ?? 16} />,
+        ({ size }: any) => <IconSearchOutlineMedium size={size ?? 16} />,
       ),
     ),
   );

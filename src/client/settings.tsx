@@ -1,24 +1,36 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Check,
-  ChevronDown,
-  CircleOff,
-  Filter,
-  Layers,
-  Minus,
-  Plus,
-  Search,
-  Sparkles,
-  Zap,
-} from 'lucide-react';
+  Button,
+  IconArchiveCheckOutlineRegular,
+  IconArchiveOutlineRegular,
+  IconChevronDownOutlineRegular,
+  IconCloseOutlineRegular,
+  IconGaugeOutlineRegular,
+  IconPlusOutlineRegular,
+  IconSearchOutlineRegular,
+  IconSlidersTwoOutlineRegular,
+  IconSparkleRegular,
+  IconWarningOutlineRegular,
+  Input,
+  Menu,
+  Pill,
+  SegmentedControl,
+  Switch,
+  Tag,
+  Tooltip,
+  type MenuItem,
+  type SegmentedControlOption,
+} from '@deepseek-ai/dsh-client-ui-primitives';
 import { rpc } from './rpc.js';
 import type { CatalogSnapshot, CatalogToolItem } from '../host/service.js';
 import type { ToolSearchSettings, ToolSearchSettingsPatch } from '../host/settings.js';
 import type { DeferPolicy, ToolSearchMode } from '../core/types.js';
 
 type Translator = (key: string, params?: Record<string, unknown>) => string;
+type CatalogFilter = 'all' | 'deferred' | 'resident' | 'mcp';
+type ToolOverride = 'policy' | 'pinned-resident' | 'pinned-deferred';
 
-interface RichOption<T extends string> {
+interface SelectOption<T extends string> {
   value: T;
   label: string;
   description: string;
@@ -36,7 +48,15 @@ const DEFAULT_SETTINGS: ToolSearchSettings = {
   alwaysDefer: [],
 };
 
-function RichSelect<T extends string>({
+function MinusGlyph() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M2 8H14" stroke="currentColor" strokeWidth="1" />
+    </svg>
+  );
+}
+
+function OptionSelector<T extends string>({
   ariaLabel,
   value,
   options,
@@ -46,101 +66,85 @@ function RichSelect<T extends string>({
 }: {
   ariaLabel: string;
   value: T;
-  options: readonly RichOption<T>[];
+  options: readonly SelectOption<T>[];
   disabled?: boolean;
   defaultTag?: string;
   onChange: (next: T) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement | null>(null);
   const selected = options.find((opt) => opt.value === value) ?? options[0];
 
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open]);
+  const menuItems = useMemo<MenuItem[]>(
+    () =>
+      options.map((option) => ({
+        id: option.value,
+        icon: option.icon,
+        disabled,
+        label: (
+          <span className="dts-menu-option">
+            <span className="dts-menu-option-head">
+              <span className="dts-menu-option-title">{option.label}</span>
+              {option.isDefault && defaultTag ? <Tag tone="neutral">{defaultTag}</Tag> : null}
+            </span>
+            <span className="dts-menu-option-desc">{option.description}</span>
+          </span>
+        ),
+      })),
+    [defaultTag, disabled, options],
+  );
 
   return (
-    <div className="dts-select-rich" ref={rootRef}>
-      <button
-        type="button"
-        className="dts-select-trigger"
-        aria-label={ariaLabel}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        disabled={disabled}
-        onClick={() => setOpen((current) => !current)}
-      >
-        <span className="dts-select-trigger-main">
-          <span className="dts-select-trigger-icon" aria-hidden="true">{selected?.icon}</span>
-          <span className="dts-select-trigger-label">{selected?.label}</span>
-        </span>
-        <ChevronDown size={14} className="dts-select-chevron" aria-hidden="true" />
-      </button>
-      <div className="dts-select-popover" role="radiogroup" aria-label={ariaLabel} hidden={!open}>
-        {options.map((option) => {
-          const active = option.value === value;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              className={`dts-select-option ${active ? 'is-active' : ''}`.trim()}
-              disabled={disabled}
-              onClick={() => {
-                setOpen(false);
-                if (option.value !== value) onChange(option.value);
-              }}
-            >
-              <span className="dts-select-option-icon" aria-hidden="true">{option.icon}</span>
-              <span className="dts-select-option-body">
-                <span className="dts-select-option-top">
-                  <span className="dts-select-option-title">{option.label}</span>
-                  {option.isDefault && defaultTag ? (
-                    <span className="dts-default-tag">{defaultTag}</span>
-                  ) : null}
-                </span>
-                <span className="dts-select-option-desc">{option.description}</span>
-              </span>
-              {active ? (
-                <span className="dts-select-option-check" aria-hidden="true">
-                  <Check size={14} />
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    <Menu
+      open={open && !disabled}
+      onClose={() => setOpen(false)}
+      portal
+      align="end"
+      selectedId={value}
+      listClassName="dts-option-menu"
+      items={menuItems}
+      onSelect={(id) => {
+        setOpen(false);
+        if (id !== value) onChange(id as T);
+      }}
+      anchor={
+        <button
+          type="button"
+          className="dts-selector"
+          aria-label={ariaLabel}
+          aria-haspopup="menu"
+          aria-expanded={open && !disabled}
+          disabled={disabled}
+          onClick={() => setOpen((current) => !current)}
+        >
+          <span className="dts-selector-main">
+            <span className="dts-selector-icon" aria-hidden="true">
+              {selected?.icon}
+            </span>
+            <span className="dts-selector-label">{selected?.label}</span>
+          </span>
+          <IconChevronDownOutlineRegular size={14} aria-hidden="true" />
+        </button>
+      }
+    />
   );
 }
 
 function modeIcon(mode: ToolSearchMode): React.ReactNode {
-  if (mode === 'auto') return <Sparkles size={15} />;
-  if (mode === 'native') return <Zap size={15} />;
-  if (mode === 'local') return <Layers size={15} />;
-  return <CircleOff size={15} />;
+  if (mode === 'auto') return <IconSparkleRegular size={14} />;
+  if (mode === 'native') return <IconGaugeOutlineRegular size={14} />;
+  if (mode === 'local') return <IconArchiveOutlineRegular size={14} />;
+  return <IconCloseOutlineRegular size={14} />;
 }
 
 function policyIcon(policy: DeferPolicy): React.ReactNode {
-  if (policy === 'core-resident') return <Sparkles size={15} />;
-  if (policy === 'defer-all') return <Zap size={15} />;
-  return <Filter size={15} />;
+  if (policy === 'core-resident') return <IconSparkleRegular size={14} />;
+  if (policy === 'defer-all') return <IconArchiveCheckOutlineRegular size={14} />;
+  return <IconSlidersTwoOutlineRegular size={14} />;
 }
 
-type CatalogFilter = 'all' | 'deferred' | 'resident' | 'mcp';
+function safeDomId(name: string): string {
+  return `dts-ov-${name.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+}
 
 export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator }) {
   const [snapshot, setSnapshot] = useState<CatalogSnapshot | null>(null);
@@ -154,19 +158,22 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
   const [simResults, setSimResults] = useState<any[] | null>(null);
   const [simRunning, setSimRunning] = useState(false);
 
-  const loadSnapshot = useCallback(async (signal?: AbortSignal) => {
-    try {
-      const data = await rpc<CatalogSnapshot>(ctx, 'catalog', {}, signal);
-      if (signal?.aborted) return;
-      setSnapshot(data);
-      setError('');
-    } catch (cause) {
-      if (signal?.aborted) return;
-      setError(cause instanceof Error ? cause.message : t('errors.load'));
-    } finally {
-      if (!signal?.aborted) setLoading(false);
-    }
-  }, [ctx, t]);
+  const loadSnapshot = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        const data = await rpc<CatalogSnapshot>(ctx, 'catalog', {}, signal);
+        if (signal?.aborted) return;
+        setSnapshot(data);
+        setError('');
+      } catch (cause) {
+        if (signal?.aborted) return;
+        setError(cause instanceof Error ? cause.message : t('errors.load'));
+      } finally {
+        if (!signal?.aborted) setLoading(false);
+      }
+    },
+    [ctx, t],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -193,7 +200,7 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
   );
 
   const handlePinOverride = useCallback(
-    (tool: CatalogToolItem, target: 'policy' | 'pinned-resident' | 'pinned-deferred') => {
+    (tool: CatalogToolItem, target: ToolOverride) => {
       const nextLoad = settings.alwaysLoad.filter((item) => item !== tool.name);
       const nextDefer = settings.alwaysDefer.filter((item) => item !== tool.name);
       if (target === 'pinned-resident') nextLoad.push(tool.name);
@@ -211,7 +218,10 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
     }
     setSimRunning(true);
     try {
-      const res = await rpc<{ matches: any[] }>(ctx, 'testSearch', { query, maxResults: settings.maxResults });
+      const res = await rpc<{ matches: any[] }>(ctx, 'testSearch', {
+        query,
+        maxResults: settings.maxResults,
+      });
       setSimResults(Array.isArray(res?.matches) ? res.matches : []);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t('errors.search'));
@@ -220,7 +230,7 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
     }
   }, [ctx, settings.maxResults, simQuery, t]);
 
-  const modeOptions = useMemo<RichOption<ToolSearchMode>[]>(
+  const modeOptions = useMemo<SelectOption<ToolSearchMode>[]>(
     () => [
       {
         value: 'auto',
@@ -251,7 +261,7 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
     [t],
   );
 
-  const policyOptions = useMemo<RichOption<DeferPolicy>[]>(
+  const policyOptions = useMemo<SelectOption<DeferPolicy>[]>(
     () => [
       {
         value: 'core-resident',
@@ -276,6 +286,15 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
     [t],
   );
 
+  const overrideOptions = useMemo<readonly SegmentedControlOption<ToolOverride>[]>(
+    () => [
+      { value: 'policy', label: t('catalog.override.policy') },
+      { value: 'pinned-resident', label: t('catalog.override.resident') },
+      { value: 'pinned-deferred', label: t('catalog.override.deferred') },
+    ],
+    [t],
+  );
+
   const filteredTools = useMemo(() => {
     const list = snapshot?.tools ?? [];
     const needle = catalogSearch.trim().toLowerCase();
@@ -293,220 +312,214 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
   }, [catalogFilter, catalogSearch, snapshot?.tools]);
 
   return (
-    <div className="dts dts-settings-page" data-testid="dsh-toolsearch-settings">
-      {error ? <div className="dts-error-banner">{error}</div> : null}
+    <div className="dts" data-testid="dsh-toolsearch-settings">
+      {error ? (
+        <div className="dts-inline-alert" role="alert">
+          <IconWarningOutlineRegular size={14} aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      ) : null}
 
-      <div className="dts-card">
-        <div className="dts-row">
-          <div className="dts-row-label">{t('settings.mode.title')}</div>
-          <div className="dts-row-control">
-            <RichSelect
-              ariaLabel={t('settings.mode.title')}
-              value={settings.mode}
-              options={modeOptions}
-              disabled={saving}
-              defaultTag={t('settings.defaultTag')}
-              onChange={(mode) => void patchSettings({ mode })}
+      <div className="dts-row">
+        <div className="dts-row-title">{t('settings.mode.title')}</div>
+        <div className="dts-row-controls">
+          <OptionSelector
+            ariaLabel={t('settings.mode.title')}
+            value={settings.mode}
+            options={modeOptions}
+            disabled={saving}
+            defaultTag={t('settings.defaultTag')}
+            onChange={(mode) => void patchSettings({ mode })}
+          />
+        </div>
+      </div>
+
+      <div className="dts-row">
+        <div className="dts-row-title">{t('settings.policy.title')}</div>
+        <div className="dts-row-controls">
+          <OptionSelector
+            ariaLabel={t('settings.policy.title')}
+            value={settings.deferPolicy}
+            options={policyOptions}
+            disabled={saving || settings.mode === 'off'}
+            defaultTag={t('settings.defaultTag')}
+            onChange={(deferPolicy) => void patchSettings({ deferPolicy })}
+          />
+        </div>
+      </div>
+
+      <div className="dts-row">
+        <div className="dts-row-title">{t('settings.maxResults.title')}</div>
+        <div className="dts-row-controls">
+          <div className="dts-stepper">
+            <Button
+              variant="outline"
+              size="sm"
+              className="dts-stepper-btn"
+              aria-label={t('settings.maxResults.decrease')}
+              disabled={saving || settings.maxResults <= 1}
+              icon={<MinusGlyph />}
+              onClick={() => void patchSettings({ maxResults: Math.max(1, settings.maxResults - 1) })}
             />
-          </div>
-        </div>
-
-        <div className="dts-row">
-          <div className="dts-row-label">{t('settings.policy.title')}</div>
-          <div className="dts-row-control">
-            <RichSelect
-              ariaLabel={t('settings.policy.title')}
-              value={settings.deferPolicy}
-              options={policyOptions}
-              disabled={saving || settings.mode === 'off'}
-              defaultTag={t('settings.defaultTag')}
-              onChange={(deferPolicy) => void patchSettings({ deferPolicy })}
+            <span className="dts-stepper-val">{settings.maxResults}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              className="dts-stepper-btn"
+              aria-label={t('settings.maxResults.increase')}
+              disabled={saving || settings.maxResults >= 30}
+              icon={<IconPlusOutlineRegular size={14} />}
+              onClick={() => void patchSettings({ maxResults: Math.min(30, settings.maxResults + 1) })}
             />
-          </div>
-        </div>
-
-        <div className="dts-row">
-          <div className="dts-row-label">{t('settings.maxResults.title')}</div>
-          <div className="dts-row-control">
-            <div className="dts-stepper">
-              <button
-                type="button"
-                className="dts-stepper-btn"
-                aria-label={t('settings.maxResults.decrease')}
-                disabled={saving || settings.maxResults <= 1}
-                onClick={() => void patchSettings({ maxResults: Math.max(1, settings.maxResults - 1) })}
-              >
-                <Minus size={14} />
-              </button>
-              <span className="dts-stepper-val">{settings.maxResults}</span>
-              <button
-                type="button"
-                className="dts-stepper-btn"
-                aria-label={t('settings.maxResults.increase')}
-                disabled={saving || settings.maxResults >= 30}
-                onClick={() => void patchSettings({ maxResults: Math.min(30, settings.maxResults + 1) })}
-              >
-                <Plus size={14} />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="dts-row">
-          <div className="dts-row-label">{t('settings.subagents.title')}</div>
-          <div className="dts-row-control">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.applyToSubagents}
-              aria-label={t('settings.subagents.title')}
-              className="dts-toggle"
-              disabled={saving}
-              onClick={() => void patchSettings({ applyToSubagents: !settings.applyToSubagents })}
-            >
-              <span className="dts-toggle-knob" />
-            </button>
-          </div>
-        </div>
-
-        <div className="dts-row">
-          <div className="dts-row-label">{t('settings.announce.title')}</div>
-          <div className="dts-row-control">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.announceInContext}
-              aria-label={t('settings.announce.title')}
-              className="dts-toggle"
-              disabled={saving}
-              onClick={() => void patchSettings({ announceInContext: !settings.announceInContext })}
-            >
-              <span className="dts-toggle-knob" />
-            </button>
           </div>
         </div>
       </div>
 
-      <div className="dts-card">
-        <div className="dts-section-head">
-          <h3>{t('simulator.title')}</h3>
-        </div>
-        <div className="dts-block">
-          <div className="dts-search-row">
-            <input
-              type="text"
-              className="dts-input"
-              value={simQuery}
-              placeholder={t('simulator.placeholder')}
-              onChange={(event) => setSimQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') void runSimulation();
-              }}
-            />
-            <button
-              type="button"
-              className="dts-btn dts-btn-primary"
-              disabled={simRunning}
-              onClick={() => void runSimulation()}
-            >
-              <Search size={14} />
-              {t('simulator.run')}
-            </button>
-          </div>
-          {simResults !== null ? (
-            simResults.length === 0 ? (
-              <p className="dts-empty">{t('simulator.empty')}</p>
-            ) : (
-              <div className="dts-tool-list">
-                {simResults.map((match) => (
-                  <div key={match.name} className="dts-tool-item" title={match.description || undefined}>
-                    <div className="dts-tool-top">
-                      <span className="dts-tool-name">{match.name}</span>
-                      <span className="dts-badge dts-badge-deferred">{match.reason} · {match.score}</span>
-                      <span className="dts-badge dts-badge-cat">{t(`catalog.category.${match.category}`)}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )
-          ) : null}
+      <div className="dts-row">
+        <div className="dts-row-title">{t('settings.subagents.title')}</div>
+        <div className="dts-row-controls">
+          <Switch
+            checked={settings.applyToSubagents}
+            disabled={saving}
+            label={t('settings.subagents.title')}
+            onChange={(applyToSubagents) => void patchSettings({ applyToSubagents })}
+          />
         </div>
       </div>
 
-      <div className="dts-card">
-        <div className="dts-section-head">
-          <h3>{t('catalog.title')}</h3>
+      <div className="dts-row">
+        <div className="dts-row-title">{t('settings.announce.title')}</div>
+        <div className="dts-row-controls">
+          <Switch
+            checked={settings.announceInContext}
+            disabled={saving}
+            label={t('settings.announce.title')}
+            onChange={(announceInContext) => void patchSettings({ announceInContext })}
+          />
         </div>
-        <div className="dts-block">
-          <div className="dts-search-row">
-            <input
-              type="text"
-              className="dts-input"
-              value={catalogSearch}
-              placeholder={t('catalog.filterPlaceholder')}
-              onChange={(event) => setCatalogSearch(event.target.value)}
-            />
-          </div>
-          <div className="dts-tabs">
-            {(['all', 'deferred', 'resident', 'mcp'] as CatalogFilter[]).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                className={`dts-tab ${catalogFilter === tab ? 'is-active' : ''}`.trim()}
-                onClick={() => setCatalogFilter(tab)}
-              >
-                {t(`catalog.filter.${tab}`)}
-              </button>
-            ))}
-          </div>
-          {loading ? (
-            <p className="dts-empty">{t('settings.loading')}</p>
-          ) : filteredTools.length === 0 ? (
-            <p className="dts-empty">{t('catalog.empty')}</p>
+      </div>
+
+      <div className="dts-section">
+        <div className="dts-section-heading">{t('simulator.title')}</div>
+        <div className="dts-search-row">
+          <Input
+            type="text"
+            className="dts-input-grow"
+            icon={<IconSearchOutlineRegular size={14} />}
+            value={simQuery}
+            placeholder={t('simulator.placeholder')}
+            aria-label={t('simulator.title')}
+            onChange={(event) => setSimQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') void runSimulation();
+            }}
+          />
+          <Button
+            variant="primary"
+            size="sm"
+            className="dts-sim-btn"
+            icon={<IconSearchOutlineRegular size={14} />}
+            disabled={simRunning}
+            onClick={() => void runSimulation()}
+          >
+            {t('simulator.run')}
+          </Button>
+        </div>
+
+        {simResults !== null ? (
+          simResults.length === 0 ? (
+            <div className="dts-empty">{t('simulator.empty')}</div>
           ) : (
             <div className="dts-tool-list">
-              {filteredTools.map((tool) => (
-                <div key={tool.name} className="dts-tool-item" title={tool.description || undefined}>
-                  <div className="dts-tool-top">
-                    <span className="dts-tool-name">{tool.name}</span>
-                    <span className={`dts-badge ${tool.deferred ? 'dts-badge-deferred' : 'dts-badge-resident'}`}>
-                      {tool.deferred ? t('catalog.state.deferred') : t('catalog.state.resident')}
-                    </span>
-                    <span className="dts-badge dts-badge-cat">
-                      {t(`catalog.category.${tool.category}`)}
-                    </span>
-                  </div>
-                  <div className="dts-pin-group" role="group" aria-label={tool.name}>
-                    <button
-                      type="button"
-                      className={`dts-pin-btn ${tool.override === 'policy' ? 'is-active' : ''}`.trim()}
-                      disabled={saving}
-                      onClick={() => handlePinOverride(tool, 'policy')}
+              {simResults.map((match) => (
+                <div key={match.name} className="dts-tool-row">
+                  <div className="dts-tool-meta">
+                    <Tooltip
+                      label={match.description ?? ''}
+                      side="top"
+                      delayMs={350}
+                      maxWidth={320}
+                      portal
+                      disabled={!match.description}
                     >
-                      {t('catalog.override.policy')}
-                    </button>
-                    <button
-                      type="button"
-                      className={`dts-pin-btn ${tool.override === 'pinned-resident' ? 'is-active' : ''}`.trim()}
-                      disabled={saving}
-                      onClick={() => handlePinOverride(tool, 'pinned-resident')}
-                    >
-                      {t('catalog.override.resident')}
-                    </button>
-                    <button
-                      type="button"
-                      className={`dts-pin-btn ${tool.override === 'pinned-deferred' ? 'is-active' : ''}`.trim()}
-                      disabled={saving}
-                      onClick={() => handlePinOverride(tool, 'pinned-deferred')}
-                    >
-                      {t('catalog.override.deferred')}
-                    </button>
+                      <span className="dts-tool-name">{match.name}</span>
+                    </Tooltip>
+                    <Tag tone="info">
+                      {match.reason} · {match.score}
+                    </Tag>
+                    <Tag tone="neutral">{t(`catalog.category.${match.category}`)}</Tag>
                   </div>
                 </div>
               ))}
             </div>
-          )}
+          )
+        ) : null}
+      </div>
+
+      <div className="dts-section is-last">
+        <div className="dts-section-heading">{t('catalog.title')}</div>
+        <div className="dts-catalog-controls">
+          <Input
+            type="search"
+            className="dts-input-grow"
+            icon={<IconSearchOutlineRegular size={14} />}
+            value={catalogSearch}
+            placeholder={t('catalog.filterPlaceholder')}
+            aria-label={t('catalog.filterPlaceholder')}
+            onChange={(event) => setCatalogSearch(event.target.value)}
+          />
+          <div className="dts-pill-row" role="group" aria-label={t('catalog.title')}>
+            {(['all', 'deferred', 'resident', 'mcp'] as CatalogFilter[]).map((tab) => (
+              <Pill
+                key={tab}
+                active={catalogFilter === tab}
+                aria-pressed={catalogFilter === tab}
+                onClick={() => setCatalogFilter(tab)}
+              >
+                {t(`catalog.filter.${tab}`)}
+              </Pill>
+            ))}
+          </div>
         </div>
+
+        {loading ? (
+          <div className="dts-empty">{t('settings.loading')}</div>
+        ) : filteredTools.length === 0 ? (
+          <div className="dts-empty">{t('catalog.empty')}</div>
+        ) : (
+          <div className="dts-tool-list">
+            {filteredTools.map((tool) => (
+              <div key={tool.name} className="dts-tool-row">
+                <div className="dts-tool-meta">
+                  <Tooltip
+                    label={tool.description ?? ''}
+                    side="top"
+                    delayMs={350}
+                    maxWidth={320}
+                    portal
+                    disabled={!tool.description}
+                  >
+                    <span className="dts-tool-name">{tool.name}</span>
+                  </Tooltip>
+                  <Tag tone={tool.deferred ? 'info' : 'success'}>
+                    {tool.deferred ? t('catalog.state.deferred') : t('catalog.state.resident')}
+                  </Tag>
+                  <Tag tone="neutral">{t(`catalog.category.${tool.category}`)}</Tag>
+                </div>
+
+                <SegmentedControl<ToolOverride>
+                  id={safeDomId(tool.name)}
+                  className="dts-override-control"
+                  label={tool.name}
+                  value={tool.override}
+                  disabled={saving}
+                  options={overrideOptions}
+                  onChange={(next) => handlePinOverride(tool, next)}
+                />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
