@@ -4,10 +4,6 @@
     "description": "Chargement différé des schémas à la demande : annonce uniquement les noms au démarrage et charge via ToolSearch / LocalToolSearch",
     "detail": "docs/DETAIL.md"
   },
-  "command": {
-    "label": "Recherche d'outils",
-    "description": "Consulter l'état des outils différés, tester une requête ou changer de mode"
-  },
   "settings": {
     "nav": "Recherche d'outils",
     "title": "Paramètres de recherche d'outils",

@@ -4,10 +4,6 @@
     "description": "Carregamento sob demanda de esquemas de ferramentas: anuncia apenas nomes no início e carrega via ToolSearch / LocalToolSearch",
     "detail": "docs/DETAIL.md"
   },
-  "command": {
-    "label": "Busca de Ferramentas",
-    "description": "Ver status de ferramentas adiadas, testar consultas ou alternar modo"
-  },
   "settings": {
     "nav": "Busca de Ferramentas",
     "title": "Configurações de Busca de Ferramentas",

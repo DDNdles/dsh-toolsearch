@@ -4,10 +4,6 @@
     "description": "Carga diferida de esquemas bajo demanda: anuncia solo los nombres al inicio y permite buscar herramientas con ToolSearch / LocalToolSearch",
     "detail": "docs/DETAIL.md"
   },
-  "command": {
-    "label": "Búsqueda de herramientas",
-    "description": "Ver estado de herramientas diferidas, probar búsquedas o cambiar de modo"
-  },
   "settings": {
     "nav": "Búsqueda de herramientas",
     "title": "Ajustes de búsqueda de herramientas",

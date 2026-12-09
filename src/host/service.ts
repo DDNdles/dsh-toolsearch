@@ -914,7 +914,7 @@ export class ToolSearchService {
     return state?.resolvedMode ?? this.resolveSyncModeHint(agent);
   }
 
-  /** Produce live catalog, token savings, and per-session stats for Settings UI and `/toolsearch`. */
+  /** Produce live catalog, token savings, and per-session stats for the Settings UI. */
   getCatalogSnapshot(sessionId?: string, extraScopeKeys: readonly unknown[] = []): CatalogSnapshot {
     const settings = this.settingsStore.get();
     const catalogDefs = this.getCatalogDefinitions(extraScopeKeys);
@@ -1021,7 +1021,7 @@ export class ToolSearchService {
     return this.getCatalogSnapshot(sessionId);
   }
 
-  /** Dry-run search against the current live global + preset catalog for Settings UI & `/toolsearch search`. */
+  /** Dry-run search against the current live global + preset catalog for the Settings UI. */
   previewSearch(query: string, maxResults?: number, snapshotOverride?: CatalogSnapshot) {
     const snapshot = snapshotOverride ?? this.getCatalogSnapshot();
     const candidates: ToolSearchCandidate[] = snapshot.tools.map((tool) => ({

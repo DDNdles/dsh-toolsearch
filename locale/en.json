@@ -4,10 +4,6 @@
     "description": "Defer full tool schemas at startup—announce names only and let the model discover and load tools on demand via ToolSearch / LocalToolSearch",
     "detail": "docs/DETAIL.md"
   },
-  "command": {
-    "label": "Tool Search",
-    "description": "Inspect deferred tool status, test search queries, or switch mode"
-  },
   "settings": {
     "nav": "Tool Search",
     "title": "Tool Search Settings",

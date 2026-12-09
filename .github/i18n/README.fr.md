@@ -60,14 +60,14 @@ cd dsh-toolsearch
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-toolsearch-0.1.4.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-toolsearch-0.1.5.tgz
 ```
 
 <img alt="03" src="../assets/route-03.svg" width="100%" />
 
 ## Fonctionnalités et interface
 
-Politiques `core-resident`, `defer-all` et `mcp-and-extensions`, jauge d'économie de tokens, épinglage par outil, simulateur en direct et commande `/toolsearch`.
+Politiques `core-resident`, `defer-all` et `mcp-and-extensions`, jauge d'économie de tokens, épinglage par outil et simulateur en direct.
 
 <img alt="04" src="../assets/route-04.svg" width="100%" />
 

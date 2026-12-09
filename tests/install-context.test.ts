@@ -144,7 +144,7 @@ describe('packed dsh-toolsearch in a minimal dsh context', () => {
     expect(claims('dshToolsearch/nonexistent')).toBe(false);
   });
 
-  test('registers ToolSearch, LocalToolSearch, DeferredToolCall, and /toolsearch', () => {
+  test('registers the three model-facing tools and zero slash commands', () => {
     expect(registeredTools.map((tool) => tool.name).sort()).toEqual(
       [DEFERRED_TOOL_CALL_NAME, LOCAL_TOOL_SEARCH_NAME, TOOL_SEARCH_NAME].sort(),
     );
@@ -152,8 +152,7 @@ describe('packed dsh-toolsearch in a minimal dsh context', () => {
       expect(tool.parameters?.type).toBe('object');
       expect(tool.output?.render).toBeTypeOf('function');
     }
-    expect(registeredCommands).toHaveLength(1);
-    expect(registeredCommands[0].name).toBe('toolsearch');
+    expect(registeredCommands).toHaveLength(0);
   });
 });
 

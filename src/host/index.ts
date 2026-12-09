@@ -16,7 +16,6 @@ import {
   TOOL_SEARCH_NAME,
   type ToolSchemaLike,
 } from '../core/types.js';
-import { registerToolSearchCommand } from './command.js';
 import { ToolSearchRpcService } from './rpc.js';
 import { ToolSearchService, type SearchExecutionResult } from './service.js';
 
@@ -314,9 +313,6 @@ export function apply(ctx: any, config: { dataDir?: string } = {}) {
         : {}),
     };
   });
-
-  // Register optional `/toolsearch` slash command when commands service is present.
-  ctx.effect(() => registerToolSearchCommand(ctx, service), 'dsh-toolsearch: /toolsearch command');
 
   // Expose Host<->Client Typert RPC service (`dshToolsearch`).
   new ToolSearchRpcService(ctx, service);

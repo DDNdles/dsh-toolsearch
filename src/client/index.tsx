@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconSearchOutlineMedium, IconSearchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives';
+import { IconSearchOutlineMedium } from '@deepseek-ai/dsh-client-ui-primitives';
 import de from '../../locale/de.json' with { type: 'json' };
 import en from '../../locale/en.json' with { type: 'json' };
 import es from '../../locale/es.json' with { type: 'json' };
@@ -16,91 +16,6 @@ export { RemoteCallError, rpc } from './rpc.js';
 
 const NS = 'dsh-toolsearch';
 const SECTION_ID = 'dsh-toolsearch';
-const COMMAND_NAME = 'toolsearch';
-
-type Translator = (key: string, params?: Record<string, unknown>) => string;
-
-export function ToolSearchIcon({ size }: { size?: number }) {
-  return <IconSearchOutlineRegular size={size ?? 14} />;
-}
-
-function matchesCommandLabel(label: string, query: string): boolean {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return false;
-  const haystack = label.toLowerCase();
-  if (haystack.includes(needle)) return true;
-  let at = 0;
-  for (const ch of needle) {
-    const found = haystack.indexOf(ch, at);
-    if (found < 0) return false;
-    at = found + 1;
-  }
-  return true;
-}
-
-function registerCommandFace(ctx: any, t: Translator): void {
-  if (typeof ctx?.inject !== 'function') return;
-  ctx.inject(['commandUi'], (scope: any) => {
-    const commandUi = scope?.commandUi ?? scope?.get?.('commandUi');
-    if (!commandUi || typeof commandUi.candidates !== 'function') return;
-    const ownDesc = Object.getOwnPropertyDescriptor(commandUi, 'candidates');
-    const proto = Object.getPrototypeOf(commandUi);
-    const original = ownDesc ? ownDesc.value : proto?.candidates ?? commandUi.candidates;
-    if (typeof original !== 'function') return;
-
-    let disposed = false;
-    const decorate = (row: any) => ({
-      ...row,
-      label: t('command.label'),
-      description: t('command.description'),
-      icon: ToolSearchIcon,
-    });
-
-    const wrapped = async function (this: any, session: any, req: any) {
-      const rows = await original.call(this, session, req);
-      if (disposed || !Array.isArray(rows)) return rows;
-
-      let matched = false;
-      const next = rows.map((row: any) => {
-        if (row?.name !== COMMAND_NAME) return row;
-        matched = true;
-        return decorate(row);
-      });
-      if (matched) return next;
-
-      const query = typeof req?.query === 'string' ? req.query : '';
-      const label = t('command.label');
-      if (!query || !matchesCommandLabel(label, query)) return next;
-
-      const sessionId = typeof session?.sessionId === 'string' ? session.sessionId : '';
-      const descriptor = sessionId ? this?.directory?.resolve?.(sessionId, COMMAND_NAME) : undefined;
-      if (!descriptor) return next;
-      if (req?.position !== 'leading' && descriptor.input !== undefined) return next;
-
-      return [
-        ...next,
-        decorate({
-          name: descriptor.name,
-          description: descriptor.description,
-          ...(descriptor.input !== undefined ? { hint: descriptor.input.hint } : {}),
-        }),
-      ];
-    };
-
-    scope.effect(() => {
-      commandUi.candidates = wrapped;
-      return () => {
-        disposed = true;
-        const currentDesc = Object.getOwnPropertyDescriptor(commandUi, 'candidates');
-        if (currentDesc?.value === wrapped) {
-          if (ownDesc) Object.defineProperty(commandUi, 'candidates', ownDesc);
-          else delete commandUi.candidates;
-        }
-      };
-    });
-  });
-}
-
 export const inject = ['connection', 'locale', 'slots'];
 
 export function apply(ctx: any) {
@@ -154,6 +69,4 @@ export function apply(ctx: any) {
       ),
     ),
   );
-
-  registerCommandFace(ctx, t);
 }

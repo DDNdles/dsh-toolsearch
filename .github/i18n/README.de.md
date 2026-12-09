@@ -60,14 +60,14 @@ cd dsh-toolsearch
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-toolsearch-0.1.4.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-toolsearch-0.1.5.tgz
 ```
 
 <img alt="03" src="../assets/route-03.svg" width="100%" />
 
 ## Funktionen & UI
 
-Drei Verzögerungsrichtlinien (`core-resident`, `defer-all`, `mcp-and-extensions`), Live-Token-Einsparungsanzeige, Einzel-Tool-Pinning, Live-Suchsimulator und `/toolsearch`-Befehl.
+Drei Verzögerungsrichtlinien (`core-resident`, `defer-all`, `mcp-and-extensions`), Live-Token-Einsparungsanzeige, Einzel-Tool-Pinning und Live-Suchsimulator.
 
 <img alt="04" src="../assets/route-04.svg" width="100%" />
 

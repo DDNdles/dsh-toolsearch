@@ -17,7 +17,6 @@ interface TestHarness {
   ctx: any;
   tools: ToolsService;
   systemPrompt: SystemPrompt;
-  commands: Map<string, any>;
   rpc: any;
   dispose: () => Promise<void>;
   createAgent: (id: string, opts?: { provider?: string; model?: string; depth?: number; presetAllow?: string[] }) => any;
@@ -50,13 +49,6 @@ async function createRealDshHarness(
     execute: (input: any) => executeToolBatch(input, pipeline, () => 4),
   } as any);
 
-  const commands = new Map<string, any>();
-  ctx.provide('commands', {
-    register: (cmd: any) => {
-      commands.set(cmd.name, cmd);
-      return () => commands.delete(cmd.name);
-    },
-  });
   ctx.provide('llm', {
     resolveModelInfo: async (provider: string, model: string) => {
       const cap = modelCapabilities[`${provider}/${model}`] ?? {};
@@ -165,7 +157,6 @@ async function createRealDshHarness(
     ctx,
     tools,
     systemPrompt,
-    commands,
     rpc: ctx.get('dshToolsearch'),
     createAgent,
     runPreStep,
@@ -360,26 +351,6 @@ describe('dsh-toolsearch real DSH runtime integration', () => {
     expect(step1.assembly.tools.map((t: any) => t.name)).toEqual(['read']);
     expect(step1.decision.messages).toHaveLength(0);
     step1.toolSet.dispose();
-  });
-
-  test('/toolsearch slash command inspects status, searches, and updates mode', async () => {
-    harness = await createRealDshHarness();
-    const cmd = harness.commands.get('toolsearch');
-    expect(cmd).toBeDefined();
-
-    const status = await cmd.handler({ rawInput: 'status' });
-    expect(status.kind).toBe('success');
-    expect(status.text).toContain('dsh-toolsearch');
-    expect(status.text).toContain('Estimated initial schema tokens');
-
-    const search = await cmd.handler({ rawInput: 'search github issue' });
-    expect(search.kind).toBe('success');
-    expect(search.text).toContain('mcp__github__create_issue');
-
-    const modeChange = await cmd.handler({ rawInput: 'mode off' });
-    expect(modeChange.kind).toBe('success');
-    const settings = await harness.rpc.settings({}, new AbortController().signal);
-    expect(settings.mode).toBe('off');
   });
 
   test('hot-connecting and disconnecting an MCP tool updates restrictions and emits incremental notices', async () => {

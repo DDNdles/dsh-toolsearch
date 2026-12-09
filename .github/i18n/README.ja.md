@@ -34,7 +34,7 @@
 </p>
 </div>
 
-**DeepSeek Harness (DSH)** 向けの**オンデマンド遅延ツール検索プラグイン**です。セッション開始時にすべてのツール JSON スキーマを一括送信する代わりに、遅延ツールの名前だけを軽量な `<system-reminder>` で差分通知し、`ToolSearch` / `LocalToolSearch` で必要なツールをオンデマンド読込します。ZCode ToolSearch のデュアルモード設計を DSH ネイティブ設定と `/toolsearch` コマンドに統合しています。
+**DeepSeek Harness (DSH)** 向けの**オンデマンド遅延ツール検索プラグイン**です。セッション開始時にすべてのツール JSON スキーマを一括送信する代わりに、遅延ツールの名前だけを軽量な `<system-reminder>` で差分通知し、`ToolSearch` / `LocalToolSearch` で必要なツールをオンデマンド読込します。ZCode ToolSearch のデュアルモード設計を DSH ネイティブ設定に統合しています。
 
 <p align="center">
   <img alt="ツール検索プレビュー" src="../../docs/preview.svg" width="100%" />
@@ -51,7 +51,7 @@
 | **検索と分類** | `src/core/search.ts` + `classifier.ts` + `hints.ts` | ZCode 準拠の検索文法（`select:A,B`、MCP 短縮名・プレフィックス、`+必須語`、リテラル文字安全、重み付きスコアリング）と 3 種の遅延ポリシー |
 | **デュアルモード実行** | `src/host/service.ts` + `executor.ts` | `auto` がモデルの `toolUpdate` 対応を判定：対応モデルは `ToolSearch` によるネイティブ動的解放、非対応モデルは KV キャッシュ維持の `LocalToolSearch` + `DeferredToolCall` |
 | **差分通知と復元** | `src/core/announcement.ts` + `src/host/recovery.ts` | カタログ変化時のみツール名を差分通知。標準セッションログから再起動・圧縮後も発見状態を無損失復元 |
-| **ネイティブ設定とコマンド** | `src/client/settings.tsx` + `/toolsearch` | トークン削減メーター、リアルタイム検索シミュレーター、ツール別の常駐/遅延ピン留めを提供 |
+| **ネイティブ設定** | `src/client/settings.tsx` | トークン削減メーター、リアルタイム検索シミュレーター、ツール別の常駐/遅延ピン留めを提供 |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
 
@@ -63,7 +63,7 @@ cd dsh-toolsearch
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-toolsearch-0.1.4.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-toolsearch-0.1.5.tgz
 ```
 
 Desktop クライアントでは **設定 → プラグイン → ファイルからインストール** で `.tgz` を選択してください。
@@ -74,7 +74,7 @@ Desktop クライアントでは **設定 → プラグイン → ファイル�
 
 - **名前のみ先行通知**：初回はツール名のみ通知し、MCP や拡張ツールの膨大なパラメータ定義を省きます。
 - **3 種類の遅延ポリシー**：`core-resident`（ZCode 準拠）、`defer-all`（全ツール遅延）、`mcp-and-extensions`（MCP とプラグインのみ遅延）に加え、単体ツールのピン留めに対応。
-- **ネイティブ設定 & `/toolsearch`**：設定ページから推定トークン削減量を確認し、検索クエリを即時テストできます。
+- **ネイティブ設定**：設定ページから推定トークン削減量を確認し、検索クエリを即時テストできます。
 
 <img alt="04" src="../assets/route-04.svg" width="100%" />
 

@@ -4,10 +4,6 @@
     "description": "Lädt Tool-Schemas erst bei Bedarf: Zu Beginn werden nur Tool-Namen angekündigt und per ToolSearch / LocalToolSearch nachgeladen",
     "detail": "docs/DETAIL.md"
   },
-  "command": {
-    "label": "Tool-Suche",
-    "description": "Status verzögerter Tools prüfen, Suche testen oder Modus wechseln"
-  },
   "settings": {
     "nav": "Tool-Suche",
     "title": "Tool-Suche Einstellungen",

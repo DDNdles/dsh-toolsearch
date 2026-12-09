@@ -34,7 +34,7 @@
 </p>
 </div>
 
-面向 **DeepSeek Harness (DSH)** 的**按需延迟加载工具搜索插件**。会话开始时不一次性向模型注入全部工具的参数 JSON Schema，而是仅以紧凑 `<system-reminder>` 增量通告延迟工具的名称列表，并提供 `ToolSearch` / `LocalToolSearch` 检索入口——模型需要什么工具就按需搜索加载并使用，大幅降低 MCP 服务器与扩展插件的上下文 Token 占用，并原生融入设置页与 `/toolsearch` 命令交互。
+面向 **DeepSeek Harness (DSH)** 的**按需延迟加载工具搜索插件**。会话开始时不一次性向模型注入全部工具的参数 JSON Schema，而是仅以紧凑 `<system-reminder>` 增量通告延迟工具的名称列表，并提供 `ToolSearch` / `LocalToolSearch` 检索入口——模型需要什么工具就按需搜索加载并使用，大幅降低 MCP 服务器与扩展插件的上下文 Token 占用，设置入口位于「设置 → 工具搜索」。
 
 <p align="center">
   <img alt="工具搜索界面预览" src="docs/preview.zh.svg" width="100%" />
@@ -51,7 +51,7 @@
 | **检索引擎与分类** | `src/core/search.ts` + `classifier.ts` + `hints.ts` | 完整对齐 ZCode 检索文法（`select:A,B`、MCP 短名与前缀、`+必含词`、字面量正则保护与加权评分），内置 DSH 常用工具提示词与三种延迟策略（`core-resident` / `defer-all` / `mcp-and-extensions`） |
 | **双模暴露与缓存** | `src/host/service.ts` + `executor.ts` | `auto` 按宿主模型 `toolUpdate` 能力自动分流：**Native 模式**通过 `agent.ctx.tools.restrict()` 实时解锁并复用 DSH 原生 `tool-addition` / `defer_loading`；**Local 模式**冻结 `tools` 数组保 KV 缓存，经 `DeferredToolCall` + `ToolExecutionPipeline` 执行完整审批与守卫链 |
 | **增量通告与冷恢复** | `src/core/announcement.ts` + `src/host/recovery.ts` | 仅在目录首次出现或增删重连（MCP 断连/重连）时通过标准 `notice` 消息增量通告名称；重启与压缩后直接从标准会话事件无损恢复已发现集合与通告状态（Local 模式支持压缩后自动提升） |
-| **原生设置与命令** | `src/client/settings.tsx` + `src/host/rpc.ts` + `/toolsearch` | 挂载至原生「设置 → 工具搜索」，支持精简模式/策略切换、在线模拟模型检索、逐工具固定「常驻/延迟」覆盖，并支持 `/toolsearch` 快捷排查 |
+| **原生设置** | `src/client/settings.tsx` + `src/host/rpc.ts` | 挂载至原生「设置 → 工具搜索」，支持精简模式/策略切换、在线模拟模型检索、逐工具固定「常驻/延迟」覆盖 |
 
 <img alt="02" src=".github/assets/route-02.svg" width="100%" />
 
@@ -67,7 +67,7 @@
 
 ### 安装插件
 
-可直接从 [Releases](https://github.com/DDNdles/dsh-toolsearch/releases) 下载最新 `dsh-toolsearch-0.1.4.tgz`，或从源码自行构建打包：
+可从 [Releases](https://github.com/DDNdles/dsh-toolsearch/releases) 下载已发布版本。下方命令从源码构建并安装 `0.1.5`：
 
 ```bash
 git clone https://github.com/DDNdles/dsh-toolsearch.git
@@ -80,7 +80,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **方式一：CLI / Web profile 安装**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-toolsearch-0.1.4.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-toolsearch-0.1.5.tgz
 node scripts/verify-profile.mjs --profile web
 ```
 
@@ -89,13 +89,13 @@ node scripts/verify-profile.mjs --profile web
 在客户端 **设置 → 插件 → 从文件安装** 中选择 `.tgz` 包，或在客户端退出后使用内置 CLI 安装并重启：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-toolsearch-0.1.4.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-toolsearch-0.1.5.tgz"
 node scripts/verify-profile.mjs --profile desktop
 ```
 
 安装重启后即刻自动生效：
 1. 在 **设置 → 工具搜索** 中可切换运行模式（`auto` / `native` / `local` / `off`）、延迟策略（`核心常驻` / `延迟全部工具` / `仅 MCP 与扩展`）、默认返回条数、子智能体继承与单工具固定覆盖。
-2. 在任意对话中可输入 `/toolsearch status`、`/toolsearch list`、`/toolsearch search <query>` 或 `/toolsearch mode <mode>` 实时查看状态与测试检索。
+2. 同一设置页提供实时工具目录、Token 节省估算和检索模拟器。
 
 <img alt="03" src=".github/assets/route-03.svg" width="100%" />
 
@@ -136,13 +136,12 @@ dsh-toolsearch/
 ```
 
 <details>
-<summary>展开查看 3 个模型面控制工具与 /toolsearch 命令一览</summary>
+<summary>展开查看 3 个模型可调用的工具</summary>
 
 | 名称 | 适用模式 | 作用 |
 | --- | --- | --- |
 | `ToolSearch` | `native` / `auto`（支持 `toolUpdate`） | 按 `select:<name>`、`mcp__` 前缀、`+required` 或关键词检索延迟工具，返回 `<functions>` Schema 并立即在当前会话解锁供下轮直接调用 |
 | `LocalToolSearch` | `local` / `auto`（无 `toolUpdate`） | 保持请求 `tools` 数组冻结保护 KV 缓存，按需在结果内展开 `<functions>` Schema 并自动去重已加载工具 |
 | `DeferredToolCall` | `local` | 接收 `{name, input}`，经 DSH 原生 `ToolExecutionPipeline`（含审批、守卫、超时与校验）执行已延迟工具，并拒绝转发常驻工具 |
-| `/toolsearch` | 全部模式 | 支持 `status` / `list` / `search <query>` / `mode <mode>` / `policy <policy>`，随时在对话中排查状态与切换策略 |
 
 </details>

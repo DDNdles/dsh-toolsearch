@@ -4,10 +4,6 @@
     "description": "開始時にツール名のみを通知し、ToolSearch / LocalToolSearch で必要なスキーマをオンデマンド読込してコンテキスト消費を削減",
     "detail": "docs/DETAIL.md"
   },
-  "command": {
-    "label": "ツール検索",
-    "description": "遅延ツールの状態確認・検索テスト・モード切替"
-  },
   "settings": {
     "nav": "ツール検索",
     "title": "ツール検索設定",

@@ -34,7 +34,7 @@
 </p>
 </div>
 
-**On-demand deferred tool search and lazy schema loading for DeepSeek Harness (DSH).** Instead of stuffing every tool's full JSON Schema into the initial prompt, `dsh-toolsearch` announces only deferred tool names in a compact incremental `<system-reminder>` and gives the model `ToolSearch` / `LocalToolSearch` to fetch and invoke tools on demand—dramatically cutting MCP and extension token overhead while integrating natively into Settings and `/toolsearch`.
+**On-demand deferred tool search and lazy schema loading for DeepSeek Harness (DSH).** Instead of stuffing every tool's full JSON Schema into the initial prompt, `dsh-toolsearch` announces only deferred tool names in a compact incremental `<system-reminder>` and gives the model `ToolSearch` / `LocalToolSearch` to fetch and invoke tools on demand—dramatically cutting MCP and extension token overhead with controls in native Settings.
 
 <p align="center">
   <img alt="Tool Search UI preview" src="../../docs/preview.svg" width="100%" />
@@ -51,7 +51,7 @@
 | **Search & Classification** | `src/core/search.ts` + `classifier.ts` + `hints.ts` | ZCode-parity query engine (`select:A,B`, MCP short names & prefixes, `+required`, literal regex safety, weighted ranking), built-in DSH hints, and 3 deferral policies (`core-resident` / `defer-all` / `mcp-and-extensions`) |
 | **Dual-Mode Exposure** | `src/host/service.ts` + `executor.ts` | `auto` routes by model `toolUpdate` support: **Native mode** dynamically unlocks via `agent.ctx.tools.restrict()` using DSH's `tool-addition` / `defer_loading`; **Local mode** freezes `tools` for KV cache stability and executes via `DeferredToolCall` + `ToolExecutionPipeline` |
 | **Incremental Notices & Recovery** | `src/core/announcement.ts` + `src/host/recovery.ts` | Emits compact `<system-reminder>` name deltas only on startup or catalog changes (MCP connect/disconnect/reconnect); restores discovery and announcement state losslessly from standard session logs across restarts and compactions |
-| **Native Settings & Command** | `src/client/settings.tsx` + `src/host/rpc.ts` + `/toolsearch` | Native **Settings → Tool Search** panel with live initial schema token savings meter, interactive query simulator, per-tool resident/deferred pinning, and `/toolsearch` slash command |
+| **Native Settings** | `src/client/settings.tsx` + `src/host/rpc.ts` | Native **Settings → Tool Search** panel with live initial schema token savings meter, interactive query simulator, per-tool resident/deferred pinning |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
 
@@ -67,7 +67,7 @@
 
 ### Installation
 
-Download `dsh-toolsearch-0.1.4.tgz` from [Releases](https://github.com/DDNdles/dsh-toolsearch/releases) or build from source:
+Published versions are available on [Releases](https://github.com/DDNdles/dsh-toolsearch/releases). The commands below build and install `0.1.5` from source:
 
 ```bash
 git clone https://github.com/DDNdles/dsh-toolsearch.git
@@ -80,7 +80,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **Option 1: CLI / Web profile**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-toolsearch-0.1.4.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-toolsearch-0.1.5.tgz
 node scripts/verify-profile.mjs --profile web
 ```
 
@@ -89,7 +89,7 @@ node scripts/verify-profile.mjs --profile web
 Choose the `.tgz` in **Settings → Plugins → Install from file**, or install via the bundled CLI after closing Desktop:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-toolsearch-0.1.4.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-toolsearch-0.1.5.tgz"
 node scripts/verify-profile.mjs --profile desktop
 ```
 
@@ -132,13 +132,12 @@ dsh-toolsearch/
 ```
 
 <details>
-<summary>Show the 3 model-facing tools & /toolsearch command</summary>
+<summary>Show the 3 model-facing tools</summary>
 
 | Name | Active Mode | Purpose |
 | --- | --- | --- |
 | `ToolSearch` | `native` / `auto` (with `toolUpdate`) | Searches deferred tools via `select:`, `mcp__` prefix, `+required`, or keywords; returns `<functions>` schemas and unlocks them immediately for direct calls |
 | `LocalToolSearch` | `local` / `auto` (without `toolUpdate`) | Keeps `tools` frozen for KV prefix caching, expanding `<functions>` inline and deduplicating already-loaded tools |
 | `DeferredToolCall` | `local` | Executes `{name, input}` through DSH's native `ToolExecutionPipeline` (approvals, guards, schema validation) while rejecting resident tools |
-| `/toolsearch` | All modes | Runs `status`, `list`, `search <query>`, `mode <mode>`, or `policy <policy>` directly from chat |
 
 </details>
