@@ -156,6 +156,30 @@ export function ToolSearchSettingsSection({ ctx, t }: { ctx: any; t: Translator 
     return () => controller.abort();
   }, [loadSnapshot]);
 
+  useEffect(() => {
+    if (catalogFilter !== 'mcp') return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const controller = new AbortController();
+
+    const refreshCatalog = async () => {
+      if (cancelled) return;
+      if (document.visibilityState === 'visible') {
+        await loadSnapshot(controller.signal);
+      }
+      if (!cancelled) {
+        timer = setTimeout(() => void refreshCatalog(), 5_000);
+      }
+    };
+
+    timer = setTimeout(() => void refreshCatalog(), 5_000);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+      controller.abort();
+    };
+  }, [catalogFilter, loadSnapshot]);
+
   const settings = snapshot?.settings ?? DEFAULT_SETTINGS;
 
   const patchSettings = useCallback(

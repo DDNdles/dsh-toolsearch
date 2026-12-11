@@ -67,7 +67,7 @@
 
 ### 安装插件
 
-可从 [Releases](https://github.com/DDNdles/dsh-toolsearch/releases) 下载已发布版本。下方命令从源码构建并安装 `0.1.5`：
+可从 [Releases](https://github.com/DDNdles/dsh-toolsearch/releases) 下载已发布版本。下方命令从源码构建并安装 `0.1.6`：
 
 ```bash
 git clone https://github.com/DDNdles/dsh-toolsearch.git
@@ -80,7 +80,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **方式一：CLI / Web profile 安装**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-toolsearch-0.1.5.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-toolsearch-0.1.6.tgz
 node scripts/verify-profile.mjs --profile web
 ```
 
@@ -89,13 +89,13 @@ node scripts/verify-profile.mjs --profile web
 在客户端 **设置 → 插件 → 从文件安装** 中选择 `.tgz` 包，或在客户端退出后使用内置 CLI 安装并重启：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-toolsearch-0.1.5.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-toolsearch-0.1.6.tgz"
 node scripts/verify-profile.mjs --profile desktop
 ```
 
 安装重启后即刻自动生效：
 1. 在 **设置 → 工具搜索** 中可切换运行模式（`auto` / `native` / `local` / `off`）、延迟策略（`核心常驻` / `延迟全部工具` / `仅 MCP 与扩展`）、默认返回条数、子智能体继承与单工具固定覆盖。
-2. 同一设置页提供实时工具目录、Token 节省估算和检索模拟器。
+2. 同一设置页提供实时工具目录、Token 节省估算和检索模拟器；打开 MCP 筛选时会每 5 秒刷新，显示稍后连通并注册的 MCP 工具。
 
 <img alt="03" src=".github/assets/route-03.svg" width="100%" />
 
