@@ -367,8 +367,25 @@ export class ToolSearchService {
     const settings = this.settingsStore.get();
     this.applyingRestriction = true;
     try {
-      this.releaseRestriction(state);
+      // A deny only masks inherited tools. While our own restriction is live, getAll() omits the
+      // names it hides, so read them back from the inherited definitions instead of releasing the
+      // restriction just to see them. Releasing emits `tools/change`, and re-applying emits another
+      // one; listeners such as dsh-ops may recompute on each event, so an unchanged deny set must
+      // not tear down and re-apply its restriction.
       const visible = this.getScopeDefinitions(state.agent);
+      const hasRestriction = state.restrictDisposer !== undefined;
+      let inherited: Map<string, ToolDefinition> | undefined;
+      const inheritedDefinitions = (): Map<string, ToolDefinition> => {
+        inherited ??= this.getInheritedDefinitions(state.agent);
+        return inherited;
+      };
+      if (hasRestriction) {
+        for (const name of state.ourDenied) {
+          if (visible.has(name)) continue;
+          const definition = inheritedDefinitions().get(name);
+          if (definition !== undefined) visible.set(name, definition);
+        }
+      }
       for (const name of visible.keys()) {
         if (isControlToolName(name) || name === RUN_CODE_NAME) visible.delete(name);
       }
@@ -376,9 +393,8 @@ export class ToolSearchService {
       const nextDenied = new Set<string>();
       let hasConfiguredDeferred = false;
       if (state.resolvedMode !== 'off' && !(state.isSubagent && !settings.applyToSubagents)) {
-        const inherited = this.getInheritedDefinitions(state.agent);
         for (const [name, definition] of visible) {
-          const inheritedDefinition = inherited.get(name);
+          const inheritedDefinition = inheritedDefinitions().get(name);
           if (!inheritedDefinition || definition !== inheritedDefinition) continue;
           if (!shouldDeferTool(name, {
             deferPolicy: settings.deferPolicy,
@@ -394,13 +410,21 @@ export class ToolSearchService {
       }
       this.controlRegistry.set(state.agent, !hasConfiguredDeferred ? [] :
         state.resolvedMode === 'native' ? [TOOL_SEARCH_NAME] : [LOCAL_TOOL_SEARCH_NAME, DEFERRED_TOOL_CALL_NAME]);
-      if (nextDenied.size > 0) {
-        state.restrictDisposer = state.agent.ctx.tools.restrict({ deny: [...nextDenied].sort() });
+      const unchanged = hasRestriction
+        ? nextDenied.size === state.ourDenied.size && [...nextDenied].every((name) => state.ourDenied.has(name))
+        : nextDenied.size === 0;
+      if (!unchanged) {
+        this.releaseRestriction(state);
+        if (nextDenied.size > 0) {
+          state.restrictDisposer = state.agent.ctx.tools.restrict({ deny: [...nextDenied].sort() });
+        }
       }
       state.ourDenied = nextDenied;
     } catch (error) {
+      // A restriction left over from an earlier sync must not keep tools hidden when this sync
+      // cannot compute its replacement.
+      this.releaseRestriction(state);
       state.availableDefs = new Map();
-      state.ourDenied.clear();
       this.controlRegistry.set(state.agent, []);
       this.ctx?.logger?.warn?.(
         `[dsh-toolsearch] failed to apply scoped tool restriction for agent "${state.agentId}": ${error instanceof Error ? error.message : String(error)}`,

@@ -559,4 +559,73 @@ describe('dsh-toolsearch real DSH runtime integration', () => {
       await presetScope.dispose();
     }
   });
+
+  test('repeated sync with an unchanged deferred set does not release and re-apply the restriction', async () => {
+    harness = await createRealDshHarness({
+      'deepseek/deepseek-reasoner': { toolUpdate: 'addition-only' },
+    });
+    const agent = harness.createAgent('agent-idempotent');
+    const step1 = await harness.runPreStep(agent);
+    const names1 = step1.assembly.tools.map((t: any) => t.name).sort();
+    expect(names1).not.toContain('schedule_create');
+
+    let changes = 0;
+    const stop = harness.ctx.on('tools/change', () => { changes += 1; });
+    try {
+      // updateSettings re-runs syncAllAgents without any external tool change.
+      await harness.rpc.updateSettings({ mode: 'auto' }, new AbortController().signal);
+      expect(changes).toBe(0);
+
+      // A registry notification whose deferred set is unchanged must not emit replacement changes.
+      harness.ctx.emit('tools/change');
+      expect(changes).toBe(1);
+
+      const step2 = await harness.runPreStep(agent);
+      expect(step2.assembly.tools.map((t: any) => t.name).sort()).toEqual(names1);
+      expect(harness.tools.getAll(agent).map((t: any) => t.name)).not.toContain('schedule_create');
+    } finally {
+      stop();
+    }
+  });
+
+  test('still reconciles when the deferred set changes and native ToolSearch unlocks a tool', async () => {
+    harness = await createRealDshHarness({
+      'deepseek/deepseek-reasoner': { toolUpdate: 'addition-only' },
+    });
+    const agent = harness.createAgent('agent-reconcile');
+    const step1 = await harness.runPreStep(agent);
+    expect(step1.assembly.tools.map((t: any) => t.name)).not.toContain('schedule_create');
+
+    // A new deferred tool must be hidden from the native list and announced.
+    const disposeMcp = harness.tools.register(
+      defineTool({
+        name: 'mcp__notion__search_pages',
+        description: 'Search Notion workspace pages',
+        parameters: { query: { type: 'string', required: true } },
+        output: {
+          schema: { type: 'object', additionalProperties: true },
+          render: () => [{ type: 'text', text: 'ok' }],
+        },
+        execute: async () => ({ ok: true }),
+      }) as any,
+    );
+    expect(harness.tools.getAll(agent).map((t: any) => t.name)).not.toContain('mcp__notion__search_pages');
+    const step2 = await harness.runPreStep(agent);
+    expect(step2.decision.messages[0].content[0].text).toContain('mcp__notion__search_pages');
+
+    // Native ToolSearch discovers it: syncAgentRestriction must lift only that name immediately.
+    await harness.executeCalls(agent, step2.toolStep, [
+      { id: 's1', name: TOOL_SEARCH_NAME, arguments: JSON.stringify({ query: 'select:mcp__notion__search_pages' }) },
+    ]);
+    const afterUnlock = harness.tools.getAll(agent).map((t: any) => t.name);
+    expect(afterUnlock).toContain('mcp__notion__search_pages');
+    expect(afterUnlock).not.toContain('schedule_create');
+
+    // Disposing the discovered tool removes it from the catalog and keeps the remaining limits.
+    disposeMcp();
+    const afterDispose = harness.tools.getAll(agent).map((t: any) => t.name);
+    expect(afterDispose).not.toContain('mcp__notion__search_pages');
+    expect(afterDispose).not.toContain('schedule_create');
+    expect(afterDispose).toContain('read');
+  });
 });
